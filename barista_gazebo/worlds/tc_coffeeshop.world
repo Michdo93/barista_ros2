@@ -67,10 +67,10 @@
       <pose>4.5 -0.8 0.0 0 0 0</pose>
     </model>
 
-    <model name="worktop_aluminum">
+    <model name="worktop_aluminium">
       <static>1</static>
       <include>
-        <uri>model://worktop_aluminum</uri>
+        <uri>model://worktop_aluminium</uri>
       </include>
       <pose>4.0 -2.5 0.0 0 0 0</pose>
     </model>
