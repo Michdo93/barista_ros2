@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 
 <sdf version="1.6">
-  <model name="charging_station">
+  <model name="charging_station_v2">
     <pose>0.0 0.0 0.0 0.0 0.0 0.0</pose>
     <static>true</static>
     
@@ -13,7 +13,7 @@
         <pose>0 0 0 0 0 0</pose>
         <geometry>
           <mesh>
-            <uri>model://charging_station/meshes/charging_station_col.stl</uri>
+            <uri>model://charging_station_v2/meshes/charging_station_col_v2.stl</uri>
           </mesh>
         </geometry>
       </collision>
@@ -22,7 +22,7 @@
         <pose>0 0 0 0 0 0</pose>
         <geometry>
           <mesh>
-            <uri>model://charging_station/meshes/charging_station_visual.dae</uri>
+            <uri>model://charging_station_v2/meshes/charging_station_visual_v2.dae</uri>
           </mesh>
         </geometry>
       </visual>
