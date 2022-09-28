@@ -12,6 +12,7 @@ find_package(gazebo_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(rosidl_default_generators REQUIRED)
 
+
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
   # the following line skips the linter which checks for copyrights
@@ -25,6 +26,7 @@ endif()
 
 rosidl_generate_interfaces(${PROJECT_NAME}
   "srv/DockChargerStation.srv"
+  "msg/FleetDockStatus.msg"
 )
 
 
@@ -37,6 +39,7 @@ install(
 
 install(PROGRAMS
   scripts/start_dock_charger_station_server.py
+  scripts/start_fleet_robots_are_docked.py
   DESTINATION lib/${PROJECT_NAME}
 )
 

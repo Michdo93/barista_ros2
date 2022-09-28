@@ -8,7 +8,11 @@ from barista_dock_charger_station.srv import DockChargerStation
 from gazebo_msgs.srv  import SetEntityState
 from gazebo_msgs.msg import ModelStates
 from geometry_msgs.msg import Pose
+from std_msgs.msg import String
+from sensor_msgs.msg import BatteryState
 
+from rclpy.qos import QoSProfile
+from rclpy.qos import QoSDurabilityPolicy
 
 class Service(Node):
 
@@ -17,8 +21,19 @@ class Service(Node):
 
         # call the class constructor to initialize the node as service_stop
         super().__init__('dock_charger_station_node')
+
+
+        self.declare_parameter('robot_name', "barista_GENERIC")
+        self.declare_parameter('max_dock_distance_param', 0.5)
+        self.declare_parameter('undock_distance_param', 0.3)
+        self.getting_params()
+
+
         # create the service server object
-        self.srv = self.create_service(DockChargerStation, 'dock_charger_station', self.docker_charger_station_clb)
+        self.dock_charging_station_server_name = self.robot_name + "/dock_charger_station"
+        self.srv = self.create_service(DockChargerStation,
+                                        self.dock_charging_station_server_name,
+                                        self.docker_charger_station_clb)
         
         # Start subscriber for the models in gazebo state info
         self.model_states_topic_name = '/gazebo/model_states'
@@ -35,7 +50,86 @@ class Service(Node):
         self.client = self.create_client(SetEntityState, self.set_entity_srv_name)
         while not self.client.wait_for_service(timeout_sec=1.0):
             self.get_logger().info("service "+self.set_entity_srv_name+"not available, waiting again...")
+
         
+        # We start the publisher to talk with the battery simulated node
+        # The dock can be in two modes: Someone is docked, or noeone is docked
+        # If they are docked, they can be: charging or full
+        # Options: DOCKED_CHARGING, DOCKED_FULL, DISCONECTED
+        self.dock_state = "DISCONECTED"
+
+
+        self.update_battery_charge_state_topic_name = self.robot_name + "/update_battery_charge_state"
+        self.update_battery_charge_state_publisher_ = self.create_publisher(String, self.update_battery_charge_state_topic_name, 1)
+
+        # Now we start the subscriber of the battery system top monitor it
+        self.battery_state_topic_name = self.robot_name + "/battery_state"
+
+        self.subscriber= self.create_subscription(
+            BatteryState,
+            self.battery_state_topic_name,
+            self.battery_state_callback,
+            QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.VOLATILE))
+
+        # We create the docked status publisher
+        self.docked_status_topic_name = self.robot_name + "/docked_status"
+        qos_profile_publisher = QoSProfile(depth=1)
+        # We make it QoSDurabilityPolicy.TRANSIENT_LOCAL so that it stays there for ever until changed
+        qos_profile_publisher.durability = QoSDurabilityPolicy.TRANSIENT_LOCAL
+
+        self.docked_publisher_ = self.create_publisher(String, self.docked_status_topic_name, qos_profile=qos_profile_publisher)
+        # We initialise it to false
+        dock_msgs = String()
+        dock_msgs.data = self.robot_name+"-"+"UNDOCKED"
+        self.docked_publisher_.publish(dock_msgs)
+
+
+    def battery_state_callback(self, msg):
+        """
+        # Power supply status constants
+        uint8 POWER_SUPPLY_STATUS_UNKNOWN = 0
+        uint8 POWER_SUPPLY_STATUS_CHARGING = 1
+        uint8 POWER_SUPPLY_STATUS_DISCHARGING = 2
+        uint8 POWER_SUPPLY_STATUS_NOT_CHARGING = 3
+        uint8 POWER_SUPPLY_STATUS_FULL = 4
+        
+        """
+        if self.dock_state != "DISCONECTED":
+            self.percentage = msg.percentage
+            self.power_supply_status = msg.power_supply_status
+            self.get_logger().info("Monitoring Battery percentage of Robot "+self.robot_name+"==>"+str(self.percentage)) 
+
+            if self.power_supply_status == 1:
+                self.dock_state = "DOCKED_CHARGING"
+            elif self.power_supply_status == 4:
+                self.dock_state = "DOCKED_FULL"
+
+            self.get_logger().info("Charging Station Robot = "+self.robot_name+" state="+str(self.dock_state))
+
+        else:
+            pass
+
+        
+
+    def getting_params(self):
+
+        self.robot_name = self.get_parameter(
+            'robot_name').get_parameter_value().string_value
+        
+
+        self.max_dock_distance_param = self.get_parameter(
+            'max_dock_distance_param').get_parameter_value().double_value
+
+
+        self.undock_distance_param = self.get_parameter(
+            'undock_distance_param').get_parameter_value().double_value
+
+        
+        self.get_logger().info("## Dock Charger Manager for robot_name ==="+str(self.robot_name))
+        self.get_logger().info("## Dock Charger Manager max_dock_distance_param ==="+str(self.max_dock_distance_param))
+        self.get_logger().info("## Dock Charger Manager undock_distance_param ==="+str(self.undock_distance_param))
+        
+
     def model_states_callback(self, msg):
         self.model_states = msg
         self.get_logger().debug('I receive: "%s"' % str(self.model_states))
@@ -54,7 +148,7 @@ class Service(Node):
     
     def get_closest_charging_station_to_robot(self,robot_name, distance_limit):
         """
-        It seraches for the closest charging station pose that is withing the range of the infrared
+        It searches for the closest charging station pose that is withing the range of the infrared
         If charging station found, the result_info=charging_station_X
         """
         robot_result, robot_pose = self.get_pose_model(model_name=robot_name)
@@ -142,27 +236,58 @@ class Service(Node):
                 response_obj = self.future.result()
             except Exception as e:
                 # Display the message on the console
-                self.get_logger().info(
+                self.get_logger().error(
                     "Service "+self.set_entity_srv_name+"call failed ==>"+str(e))
             else:
                 # Display the message on the console
-                self.get_logger().info(
+                self.get_logger().error(
                     'the robot was teleported to ==>'+str(pose) )
+        
+        self.get_logger().error("Finished teleport_robot...")
 
 
         return response_obj.success
 
+    def set_battery_state(self, new_state):
+        """
+        Allowed states are:
+            "DISCHARGING"
+            "CHARGING"
+            "FAST_CHARGING"
+            "FAST_DISCHARGING"
+            "DISCHARGING"
+            "LOW_BATTERY_SET"
+
+        """
+        allowed_states_array = ["DISCHARGING",
+                                "CHARGING",
+                                "FAST_CHARGING",
+                                "FAST_DISCHARGING",
+                                "DISCHARGING",
+                                "LOW_BATTERY_SET"]
+
+        if new_state not in allowed_states_array:
+            self.get_logger().error("New batter state NOt supported="+str(new_state))
+        else:
+            bat_state_msg = String()
+            bat_state_msg.data = new_state
+
+            self.update_battery_charge_state_publisher_.publish(bat_state_msg)
+
     
     def dock_nearest_station(self, robot_name, distance_limit=0.5):
-
-        charging_station_name = "charging_station_1"
-        get_pose_result, dock_pose = self.get_pose_model(model_name=charging_station_name)
 
         # We look for the closest station
         result_info, get_pose_result, dock_pose = self.get_closest_charging_station_to_robot(robot_name, distance_limit=distance_limit)
 
         if get_pose_result:
+            self.get_logger().error("Teleporting...")
             result = self.teleport_robot(robot_name=robot_name, pose=dock_pose)
+            self.get_logger().error("Teleporting...DONE=="+str(result))
+            # We change teh state to DOCKED_CHARGING
+            # Options: DOCKED_CHARGING, DOCKED_FULL, DISCONECTED
+            self.set_battery_state(new_state="FAST_CHARGING")
+            self.dock_state = "DOCKED_CHARGING"
         else:
             self.get_logger().error(result_info)
             result = False
@@ -171,9 +296,6 @@ class Service(Node):
 
     def undock_current_station(self, robot_name, distance_limit=0.5, undock_rear_distance=0.35):
         
-        charging_station_name = "charging_station_1"
-        get_pose_result, dock_pose = self.get_pose_model(model_name=charging_station_name)
-
         # We look for the closest station
         result_info, get_pose_result, dock_pose = self.get_closest_charging_station_to_robot(robot_name, distance_limit=distance_limit)
 
@@ -182,7 +304,10 @@ class Service(Node):
         if get_pose_result:
             dock_pose = Pose()
             dock_pose.position.x = -1.0*undock_rear_distance
-            result = self.teleport_robot(robot_name="barista_1", pose=dock_pose, teleport_frame=teleport_frame)
+            result = self.teleport_robot(robot_name=robot_name, pose=dock_pose, teleport_frame=teleport_frame)
+            # Options: DOCKED_CHARGING, DOCKED_FULL, DISCONECTED
+            self.set_battery_state(new_state="DISCHARGING")
+            self.dock_state = "DISCONECTED"
         else:
             self.get_logger().error(result_info)
             result = False
@@ -192,18 +317,24 @@ class Service(Node):
     def docker_charger_station_clb(self, request, response):
         
         
-        robot_name="barista_1"
-
         if request.dock_mode:
             
             self.get_logger().info('Starting Dummy Dock to Charging Station')
-            response.success = self.dock_nearest_station(robot_name=robot_name)
-            self.get_logger().info('Starting Dummy Dock to Charging Station...DONE')
+            response.success = self.dock_nearest_station(robot_name=self.robot_name, distance_limit=self.max_dock_distance_param)
+            self.get_logger().info('Starting Dummy Dock to Charging Station...DONE--RESPONSE='+str(response.success))
+
+            dock_msgs = String()
+            dock_msgs.data = self.robot_name+"-"+"DOCKED"
+            self.docked_publisher_.publish(dock_msgs)
 
         else :
             self.get_logger().info('Starting Dummy UNdock to Charging Station')
-            response.success = self.undock_current_station(robot_name=robot_name)
-            self.get_logger().info('Starting Dummy UNdock to Charging Station...DONE')
+            response.success = self.undock_current_station(robot_name=self.robot_name, undock_rear_distance=self.undock_distance_param)
+            self.get_logger().info('Starting Dummy UNdock to Charging Station...DONE--RESPONSE='+str(response.success))
+
+            dock_msgs = String()
+            dock_msgs.data = self.robot_name+"-"+"UNDOCKED"
+            self.docked_publisher_.publish(dock_msgs)
 
                 
         # return the response parameter
