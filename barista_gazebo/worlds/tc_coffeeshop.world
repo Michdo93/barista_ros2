@@ -51,6 +51,34 @@
       <pose>6.25 0.0 -0.044076 0 0 3.1416</pose>
     </model>
 
+    <model name="reflective_tag_1">
+      <pose>4 -0.20 0.2 0 0 0</pose>
+      <static>1</static>
+      <include>
+        <uri>model://reflective_tag</uri>
+      </include>
+    </model>
+
+    <model name="reflective_tag_2">
+      <pose>0.2 -4.0 0.2 0 0 1.57</pose>
+      <static>1</static>
+      <include>
+        <uri>model://reflective_tag</uri>
+      </include>
+    </model>
+
+    <!-- <model name="reflective_tag_1">
+      <pose>1 1 1 0 0 0</pose>
+      <static>1</static>
+      <link name="link">
+        <visual name="visual">
+          <geometry>
+            <box size="20 20 20"/>
+          </geometry>
+        </visual> 
+      </link>
+    </model> -->
+
     <model name="couch">
       <static>1</static>
       <include>
