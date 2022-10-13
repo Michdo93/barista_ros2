@@ -27,6 +27,6 @@ def generate_launch_description():
             parameters=[{'use_sim_time': True},
                         {'autostart': True},
                         {'bond_timeout':0.0},
-                        {'node_names': ['map_server', 'barista_2/amcl']}]
+                        {'node_names': ['barista_2/amcl']}]
         )
     ])
