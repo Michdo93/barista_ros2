@@ -17,6 +17,7 @@ install(
   launch
   worlds
   scripts
+  rviz
   DESTINATION share/${PROJECT_NAME}
 )
 

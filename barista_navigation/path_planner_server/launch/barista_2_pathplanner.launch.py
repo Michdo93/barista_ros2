@@ -32,9 +32,9 @@ def generate_launch_description():
             
         Node(
             namespace='barista_2',
-            package='nav2_recoveries',
-            executable='recoveries_server',
-            name='recoveries_server',
+            package='nav2_behaviors',
+            executable='behavior_server',
+            name='behavior_server',
             parameters=[recovery_yaml_barista_2],
             output='screen'),
 
@@ -56,7 +56,7 @@ def generate_launch_description():
                         {'node_names': [
                                         'barista_2/planner_server',
                                         'barista_2/controller_server',
-                                        'barista_2/recoveries_server',
+                                        'barista_2/behavior_server',
                                         'barista_2/bt_navigator'
                                         ]}])
     ])
