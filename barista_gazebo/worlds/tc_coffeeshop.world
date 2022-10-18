@@ -67,17 +67,21 @@
       </include>
     </model>
 
-    <!-- <model name="reflective_tag_1">
-      <pose>1 1 1 0 0 0</pose>
+    <model name="dock_1">
+      <pose>4 -0.3 0 0 0 0</pose>
       <static>1</static>
-      <link name="link">
-        <visual name="visual">
-          <geometry>
-            <box size="20 20 20"/>
-          </geometry>
-        </visual> 
-      </link>
-    </model> -->
+      <include>
+        <uri>model://trapezium</uri>
+      </include>
+    </model>
+
+    <model name="dock_2">
+      <pose>0.3 -4.0 0.0 0 0 1.57</pose>
+      <static>1</static>
+      <include>
+        <uri>model://trapezium</uri>
+      </include>
+    </model>
 
     <model name="couch">
       <static>1</static>
