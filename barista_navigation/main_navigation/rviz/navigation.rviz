@@ -175,7 +175,7 @@ Visualization Manager:
         - Alpha: 1
           Class: rviz_default_plugins/RobotModel
           Collision Enabled: false
-          Description File: /home/user/ros2_ws/src/barista_ros2/barista_description/robot/mule_barista.xacro
+          Description File: /home/simulations/ros2_sims_ws/src/barista_ros2/barista_description/robot/mule_barista.xacro
           Description Source: Topic
           Description Topic:
             Depth: 5
