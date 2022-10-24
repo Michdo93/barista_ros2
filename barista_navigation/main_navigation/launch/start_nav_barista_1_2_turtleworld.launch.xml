@@ -5,9 +5,9 @@
     
     <include file="$(find-pkg-share path_planner_server)/launch/pathplanner.launch.py"/>
     
-    <include file="$(find-pkg-share main_navigation)/launch/start_rviz.launch.py">
+    <!-- <include file="$(find-pkg-share main_navigation)/launch/start_rviz.launch.py">
         <arg name="use_sim_time" value="true"/>
         <arg name="rviz_config_dir" value="$(find-pkg-share main_navigation)/rviz/navigation_turtleworld.rviz" />
-    </include>
+    </include> -->
 
 </launch>
