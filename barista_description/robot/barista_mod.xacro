@@ -6,7 +6,8 @@
   <xacro:include filename="$(find barista_description)/robot/turtlebot/common_properties.urdf.xacro"/>
   
   <xacro:macro name="barista_mod" params="bottom_parent top_parent ">
-    
+  <xacro:property name="robot_name_prop" value="$(arg robot_name)"/>
+
     <link name="barista_top_link">
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0"/>
