@@ -68,7 +68,7 @@
     </model>
 
     <model name="dock_1">
-      <pose>4 -0.3 0 0 0 0</pose>
+      <pose>4 -0.5 0 0 0 0</pose>
       <static>1</static>
       <include>
         <uri>model://trapezium</uri>
@@ -76,7 +76,7 @@
     </model>
 
     <model name="dock_2">
-      <pose>0.3 -4.0 0.0 0 0 1.57</pose>
+      <pose>0.5 -4.0 0.0 0 0 1.57</pose>
       <static>1</static>
       <include>
         <uri>model://trapezium</uri>
@@ -104,7 +104,7 @@
       <include>
         <uri>model://worktop_aluminium</uri>
       </include>
-      <pose>4.0 -2.5 0.0 0 0 0</pose>
+      <pose>4.4 -2.5 0.0 0 0 0</pose>
     </model>
 
     <model name="square_coffee_table">

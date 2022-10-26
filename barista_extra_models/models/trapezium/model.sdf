@@ -51,7 +51,7 @@
             </script>
           </material>
         </visual>
-        <collision name="side_1">
+        <!-- <collision name="side_1">
           <pose>0.15 0.0207106781 0 0 0 -0.785398</pose>
           <geometry>
             <box>
@@ -96,7 +96,7 @@
               <name>Gazebo/Black</name>
             </script>
           </material>
-        </visual>
+        </visual> -->
         <velocity_decay>
           <linear>0.000000</linear>
           <angular>0.000000</angular>
