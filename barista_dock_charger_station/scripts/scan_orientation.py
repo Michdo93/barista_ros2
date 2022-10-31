@@ -14,7 +14,7 @@ class MinimalSubscriber(Node):
         super().__init__('scan_orientation')
         self.subscription = self.create_subscription(
             LaserScan,
-            '/barista_2/scan',
+            '/barista_1/scan',
             self.listener_callback,
             10)
         self.subscription  # prevent unused variable warning

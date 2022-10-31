@@ -1,64 +1,210 @@
 #! /usr/bin/env python3
 
 import math
-from time import sleep
 import rclpy
+import argparse
 import numpy as np
+from cmath import asin
+from turtle import forward
 from rclpy.node import Node
 from statistics import mean
+from time import sleep, time
 from math import degrees, radians
+from nav_msgs.msg import Odometry
 from geometry_msgs.msg import Twist
 from sensor_msgs.msg import LaserScan
+from geometry_msgs.msg import PoseWithCovariance
+from geometry_msgs.msg import TwistWithCovariance
 from rclpy.executors import MultiThreadedExecutor
 from rclpy.qos import ReliabilityPolicy, QoSProfile
 from rclpy.callback_groups import ReentrantCallbackGroup
+from barista_dock_charger_station.srv import DockChargerStation
 
 
 class DockDetector(Node):
 
-    def __init__(self):
+    def __init__(self, fov, robot_name):
         super().__init__('dock_detector')
         
         # define variables
-        self.lidar_readings_length = None
+        self.fov = fov
         self.ranges = []
-        self.front_range = 0.0
+        self.dock_width = 0.30 # dock width in meters
+        self.dock_width_th = 0.03 # detected dock width tolerance in meters
+        self.max_dock_dist = 2.0 # maximum dock detected distance
+        self.lidar_to_center = 0.103
+        self.orientation_type = None
+        self.lidar_readings_length = None
         
-        # create callback group since there will be a publisher that depends on a continuous callback from subscriber
+        # Converts the index number to corresponding angle
+        self.index2angle = lambda r: r/(self.lidar_readings_length/self.fov)
+        self.index2angle_rad = lambda range_list: [math.radians(self.index2angle(r)) for r in range_list]
+        
+        
+        # declare parameters
+        self.robot_name = robot_name
+        self.declare_parameter('robot_name', robot_name)
+                
+        
+        # create callback group so they don't get blocked
         self.group1 = ReentrantCallbackGroup()
+        self.group2 = ReentrantCallbackGroup()
+        
+        # service server object
+        self.dock_charger_server_name = self.robot_name + "/dock_charger_station"
+        self._service_server = self.create_service(DockChargerStation, 
+                                                   self.dock_charger_server_name, 
+                                                   self.server_callback, 
+                                                   callback_group=self.group1)
+        
+        # lidar subscriber, with callback part of group1
+        self.laser_subscription = self.create_subscription(
+            LaserScan,
+            '{}/scan'.format(robot_name),
+            self.scan_callback,
+            QoSProfile(
+                depth=1, reliability=ReliabilityPolicy.BEST_EFFORT
+            ),
+            callback_group=self.group1
+        )
+        self.laser_subscription  # prevent unused variable warning
+        
+        self.odom_subscription = self.create_subscription(
+            Odometry,
+            '{}/odom'.format(robot_name),
+            self.odom_callback,
+            QoSProfile(
+                depth=1, reliability=ReliabilityPolicy.BEST_EFFORT
+            ),
+            callback_group=self.group1
+        )
+        self.odom_subscription  # prevent unused variable warning
+        
+        # velocity publisher
+        self.publisher = self.create_publisher(Twist, '{}/cmd_vel'.format(robot_name), 10)
         
         # velocity command
         self.cmd = Twist()
         
-        # lidar subscriber, with callback part group1
-        self.subscription = self.create_subscription(
-            LaserScan,
-            'barista_1/scan',
-            self.listener_callback,
-            QoSProfile(
-                depth=1, reliability=ReliabilityPolicy.BEST_EFFORT
-            ),
-            callback_group=self.group1)
-        self.subscription  # prevent unused variable warning
         
-        # velocity publisher
-        self.publisher = self.create_publisher(Twist, 'barista_1/cmd_vel', 10)
-        # timer function with its own callback part of group1
-        self.timer = self.create_timer(0.1, self.timer_callback, callback_group=self.group1)
-
-    def listener_callback(self, msg):
+    def server_callback(self, request, response):
+        angle_th = 1 # angle tolerance (in degrees)
+        front_lidar_angle = self.fov / 2
+        docked = False
+        centered = False
+        robot_oriented = False
+        while not robot_oriented:
+            self.process_scan()
+            if len(self.obstacle):
+                # print(self.dock_left_edge_angle, self.dock_center_angle, self.dock_right_edge_angle)
+                if self.dock_center_angle > (front_lidar_angle + angle_th):
+                    self.rotate("left")
+                elif self.dock_center_angle < (front_lidar_angle - angle_th):
+                    self.rotate("right")
+                else:
+                    self.stop_robot()
+                    robot_oriented = True
+                    centered = abs(self.alpha - self.beta) < 5 # 5 degree tolerance
+                    print(self.alpha, self.beta, self.alpha - self.beta)
+                    print("oriented")
+            else:
+                self.rotate("right")
+                print("dock not found, rotating to try and find it...")
+                
+        if not centered:
+            parallel = False
+            while not parallel:
+                print("processing scan")
+                self.process_scan()
+                if len(self.obstacle):
+                    print("angles")
+                    left_edge = abs(self.dock_left_edge_angle - front_lidar_angle)
+                    print(left_edge, self.dock_right_edge_angle, self.alpha, self.beta)
+                    if left_edge + 1 < self.beta:
+                        print("ROTATIIIIING LEFT")
+                        self.rotate("left")
+                    elif left_edge -1 > self.beta:
+                        self.rotate("right")
+                        print("ROTATIIIIIIING RIGHT")
+                    else:
+                        self.stop_robot()
+                        print("ROBOT IS NOW PARALELL")
+                        parallel = True
+                    
+                    # self.stop_robot()
+                else:
+                    print("ELSE")
+            
+            # Caminar paralelo al cuakcargador y girar 90 grados
+            go_forward = self.beta < self.alpha
+            aligned = False
+            while not aligned:
+                self.process_scan()
+                
+                
+                if len(self.obstacle):
+                    if abs(self.alpha - self.beta) > 5:
+                        print("centering to dock...")
+                        if go_forward:
+                            self.forward()
+                        else:
+                            self.backward()
+                    else:
+                        print(self.alpha - self.beta)
+                        odom_initial = self.odom_pose.pose.position.x
+                        while abs(self.odom_pose.pose.position.x - odom_initial) < self.lidar_to_center:
+                            self.forward()
+                        self.stop_robot()
+                        aligned = True
+                else:
+                    print("no obstacle, not doing last part")
+            
+            while not centered:
+                self.process_scan()
+                centered = self.dock_center_angle > 179
+                if not centered:
+                    self.rotate("right", w=0.1)
+                else:
+                    self.stop_robot()
+            
+        else:
+            print("CENTERED")
+            
+        
+        print("LAST PART")
+        while not docked:
+            self.process_scan()
+            while self.front_range > 0.2:
+                print(self.front_range)
+                self.forward()
+            self.stop_robot()
+            docked = True
+        print("DOCKED!")
+            
+            
+            
+               
+        response.success = True
+        return response    
+        
+    def scan_callback(self, msg):
         # length of ranges is 720 for simulation, 1000 for rplidar a1, 726 for Hokuyo URG-04LX-UG01 and
         # front of robot varies from lidar to lidar
         self.ranges = msg.ranges                            # store data in ranges class variable
         self.lidar_readings_length = len(self.ranges)       # number of lidar readings
-        self.process_scan()
+        self.front_range_ix = int(self.lidar_readings_length/2)
+        self.front_range = self.ranges[self.front_range_ix]
         
-    def rotate(self, direction):
+    def odom_callback(self, msg):
+        self.odom_pose = msg.pose
+        self.odom_twist = msg.twist
+        
+    def rotate(self, direction, w=0.2):
         if direction == "left":
-            self.cmd.angular.z = 0.2
+            self.cmd.angular.z = w
             self.cmd.linear.x = 0.0
         elif direction == "right":
-            self.cmd.angular.z = -0.2
+            self.cmd.angular.z = -w
             self.cmd.linear.x = 0.0
         self.publisher.publish(self.cmd)
         
@@ -67,88 +213,90 @@ class DockDetector(Node):
         self.cmd.linear.x = 0.0
         self.publisher.publish(self.cmd)
         
+    def forward(self):
+        self.cmd.linear.x = 0.2
+        self.cmd.angular.z = 0.0
+        self.publisher.publish(self.cmd)
         
-    def timer_callback(self):
-        pass
+    def backward(self):
+        self.cmd.linear.x = -0.2
+        self.cmd.angular.z = 0.0
+        self.publisher.publish(self.cmd)
         
-    def process_scan(self):
-        
-        index2angle = lambda r: r/(self.lidar_readings_length/360) # converts the index number to corresponding angle
-        
-        # get useful values
-        # self.front_range = self.ranges[500]
-        # self.right_range = self.ranges[250]
-        # self.left_range = self.ranges[750]
-        # self.back_range = self.ranges[0]
-        # self.robot_right_side = self.ranges[0:500]
-        # self.robot_left_side = self.ranges[500:1000]
-                
+    def process_scan(self): 
         np_ranges = np.array(self.ranges)                   # converts ranges to numpy array
         abs_np_reading_jumps = np.abs(np.diff(np_ranges))   # absolute values of the reading jumps of each consecutive value
         condition = abs_np_reading_jumps > 0.1              # if reading jump is more than 10 cm, it passes the condition
-        big_reading_jumps = np.where(condition)[0]          # extracts index of reading jumps that pass the condition 
-        self.continuous_readings = [np_ranges[:big_reading_jumps[0]]] # creates array of first readings section until first big reading jump 
+        self.big_reading_jumps = np.where(condition)[0]          # extracts index of reading jumps that pass the condition 
+        self.continuous_readings = [np_ranges[:self.big_reading_jumps[0]]] # creates array of first readings section until first big reading jump 
         
-        for current, next in zip(big_reading_jumps, big_reading_jumps[1:]): # loops through all big reading jumps indexes
+        for current, next in zip(self.big_reading_jumps, self.big_reading_jumps[1:]): # loops through all big reading jumps indexes
             self.continuous_readings.append(np_ranges[1:][current:next])    # appends consecutive readings, np_ranges[1:] means use every reading but the 0th, due to the nature of the diff() function
                                                                             
-        self.continuous_readings.append(np_ranges[1:][big_reading_jumps[-1]:]) # appends the last readings section from last big reading
+        self.continuous_readings.append(np_ranges[1:][self.big_reading_jumps[-1]:]) # appends the last readings section from last big reading
                                                                                # jump to end of array
         self.obstacle = [] # creates empty obstacle array
-        
-        
+        orientation_type = None
         for i, reading in enumerate(self.continuous_readings):  # loops through each continuous section AND each reading in that section
                                                                 # in continuous_readings array
             eval_reading = []                                   # creates empty reading array
             
             if i == 0:                   # if only part of the dock corresponds to the first continuous section
-                print("extension commenced")
-                pre_angle = big_reading_jumps[0] + (self.lidar_readings_length - big_reading_jumps[-1]) # adds the indexes of the first continuous section and the last to obtain angle between the distance of the dock edges and the robot
+                orientation_type = 0
+                # print("extension commenced")
+                pre_angle = self.big_reading_jumps[0] + (self.lidar_readings_length - self.big_reading_jumps[-1]) # adds the indexes of the first continuous section and the last to obtain angle between the distance of the dock edges and the robot
                 eval_reading = reading.tolist()                                 # converts array to list
-                eval_reading.extend(np_ranges[1:][big_reading_jumps[-1]:])      # extends the first continuous section with the last
-                self.stop_robot() 
+                if self.fov == 360:
+                    eval_reading.extend(np_ranges[1:][self.big_reading_jumps[-1]:])      # extends the first continuous section with the last
             elif i == len(self.continuous_readings)-1:                          # if only part of the dock corresponds to the last continuous section
-                print("last extension")
-                pre_angle = self.lidar_readings_length - big_reading_jumps[-1]  # indexes between the last big jump and the end of array to obtain angle
-                eval_reading = np_ranges[:big_reading_jumps[0]].tolist()        # get first continuous section until first big jump in a list
-                eval_reading.extend(reading.tolist())                           # extend last continuous section with the first
-                self.rotate("left")
-            else:                          # the entire dock is somewhere in between of the array
-                print("normal execution") 
-                eval_reading = reading # no need to manipulate the continuous section
-                pre_angle = big_reading_jumps[i] - big_reading_jumps[i - 1] # difference of indexes between big jumps to obtain angle
-                if index2angle(big_reading_jumps[i -1]) > 350: # if the angle where last big reading jump (end of the dock) is meets condition
-                # if index2angle(big_reading_jumps[i - 1]) > 355 and index2angle(big_reading_jumps[i -1]) < 5: 
-                    self.stop_robot()
+                orientation_type = 1
+                # print("last extension")
+                pre_angle = self.lidar_readings_length - self.big_reading_jumps[-1]  # indexes between the last big jump and the end of array to obtain angle
+                if self.fov == 360:
+                    eval_reading = np_ranges[:self.big_reading_jumps[0]].tolist()        # get first continuous section until first big jump in a list
+                    eval_reading.extend(reading.tolist())                           # extend last continuous section with the first
                 else:
-                    self.rotate("left")                
+                    eval_reading = reading.tolist()
+            else:                          # the entire dock is somewhere in between of the array
+                orientation_type = 2
+                # print("normal execution") 
+                eval_reading = reading # no need to manipulate the continuous section
+                pre_angle = self.big_reading_jumps[i] - self.big_reading_jumps[i - 1] # difference of indexes between big jumps to obtain angle
+ 
             
             try:
                 b = eval_reading[0]             # first value of the current continuous section
                 a = eval_reading[-1]            # last value of the current continuous section. They make a triangle with robot
-                angle = index2angle(pre_angle)  # angle between a and b
-                c = math.sqrt(math.pow(a,2) + math.pow(b,2) - 2 * a * b * math.cos(math.radians(angle))) # cosine law to find continuous section length
-                # print("angle:{}, a: {}, b: {}, c: {}".format(angle, a, b, c))
-                if c > 0.27 and c < 0.33:       # if c is similar to the length of the dock
-                    # print("checking c condition")
-                    if b < 2.0:                 # if the first value of the current continuous section is closer than 2m
-                        print(big_reading_jumps[i], c, angle, index2angle(big_reading_jumps[i - 1]), index2angle(big_reading_jumps[i]))
+                gamma = self.index2angle(pre_angle)  # angle between a and b
+                c = math.sqrt(math.pow(a,2) + math.pow(b,2) - 2 * a * b * math.cos(math.radians(gamma))) # cosine law to find continuous section length
+                if c > (self.dock_width-self.dock_width_th) and c < (self.dock_width+self.dock_width_th):       # if c is similar to the length of the dock
+                    if b < self.max_dock_dist:                 # if the first value of the current continuous section is closer than 2m
+                        # print(self.big_reading_jumps[i], c, angle, self.index2angle(self.big_reading_jumps[i - 1]), self.index2angle(self.big_reading_jumps[i]))
+                        self.orientation_type = orientation_type
                         self.obstacle = eval_reading.copy() # save continous section as obstacle (dock)
+                        dock_right_edge_ix = self.big_reading_jumps[i - 1]
+                        dock_left_edge_ix = self.big_reading_jumps[i]
+                        dock_center_ix = dock_right_edge_ix + (dock_left_edge_ix - dock_right_edge_ix)/2  
                         break
                     else:   
-                        print("obstacle is far")
+                        pass
             except IndexError:
                 pass
-                
-        # print("dock: {}, c: {}".format(np.array(self.obstacle), c))        
+            
+        self.dock_right_edge_angle = self.index2angle(dock_right_edge_ix)
+        self.dock_left_edge_angle = self.index2angle(dock_left_edge_ix)
+        self.dock_center_angle = self.index2angle(dock_center_ix)
+        self.alpha = math.degrees( math.asin(a * math.sin(math.radians(gamma)) / c))  # law of sines
+        self.beta = 180 - self.alpha - gamma
+        
 
-def main(args=None):
+def main(args=None, parser_args=None):
     rclpy.init(args=args)
     
     try:
-        dock_detector = DockDetector()                      # class object
+        dock_detector = DockDetector(parser_args.fov, parser_args.robot_name)   # class object
         
-        executor = MultiThreadedExecutor(num_threads=2)     # create multi-threaded executor with number of callback functions
+        executor = MultiThreadedExecutor(num_threads=3)     # create multi-threaded executor with number of callback functions
         executor.add_node(dock_detector)                    # add the class object to the executor
         
         try:
@@ -162,6 +310,10 @@ def main(args=None):
 
 
 if __name__ == '__main__':
-    main()
+    parser = argparse.ArgumentParser(description='Dock node')
+    parser.add_argument('-robot_name', help='Robot name', default='barista_1')
+    parser.add_argument('-fov', type=float, help='Laser field of vision', default=360)
+    args = parser.parse_args()
+    main(args=None, parser_args=args)
 
 

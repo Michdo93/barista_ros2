@@ -17,7 +17,7 @@
         <collision name='front'>
           <geometry>
             <box>
-              <size>0.30 0.10 0.50</size>
+              <size>0.30 0.01 0.50</size>
             </box>
           </geometry>
           <laser_retro>8000</laser_retro>
@@ -41,7 +41,7 @@
         <visual name='front'>
           <geometry>
             <box>
-              <size>0.30 0.10 0.50</size>
+              <size>0.30 0.01 0.50</size>
             </box>
           </geometry>
           <material>
