@@ -277,35 +277,35 @@ class DockDetector(Node):
                 c = math.sqrt(math.pow(a,2) + math.pow(b,2) - 2 * a * b * math.cos(math.radians(gamma))) # cosine law to find continuous section length
                 if c > (self.dock_width-self.dock_width_th) and c < (self.dock_width+self.dock_width_th):       # if c is similar to the length of the dock
                     if b < self.max_dock_dist:                 # if the first value of the current continuous section is closer than 2m
+                        gamma_dock = gamma
                         self.orientation_type = orientation_type
                         self.obstacle = eval_reading.copy() # save continous section as obstacle (dock)
                         # print("dock found")
                         dock_right_edge_ix = self.big_reading_jumps[i - 1]
                         dock_left_edge_ix = self.big_reading_jumps[i]
-                        dock_center_ix = dock_right_edge_ix + (dock_left_edge_ix - dock_right_edge_ix)/2  
+                        dock_center_ix = dock_right_edge_ix + (dock_left_edge_ix - dock_right_edge_ix)/2
+                        self.dock_right_edge_angle = self.index2angle(dock_right_edge_ix)
+                        self.dock_left_edge_angle = self.index2angle(dock_left_edge_ix)
+                        self.dock_center_angle = self.index2angle(dock_center_ix)
+                        # print(self.dock_center_angle)
+                        self.alpha = math.degrees( math.asin(a * math.sin(math.radians(gamma_dock)) / c))  # law of sines
+                        self.beta = 180 - self.alpha - gamma_dock
                         break
                     else:
                         # print(b)
-                        # print("possible dock too far from robot")   
+                        print("possible dock too far from robot")   
                         pass
             except IndexError:
                 pass
             
-        if len(self.obstacle):
-            self.dock_right_edge_angle = self.index2angle(dock_right_edge_ix)
-            self.dock_left_edge_angle = self.index2angle(dock_left_edge_ix)
-            self.dock_center_angle = self.index2angle(dock_center_ix)
-            # print(self.dock_center_angle)
-            self.alpha = math.degrees( math.asin(a * math.sin(math.radians(gamma)) / c))  # law of sines
-            self.beta = 180 - self.alpha - gamma
-            print("a: ", a)
-            print("alpha: ", self.alpha)
-            print("b: ", b)
-            print("beta: ", self.beta)
-            print("c: ", c)
-            print("gamma: ", gamma)
-        else:
-            pass
+        # if len(self.obstacle):
+        #     print("a: ", a)
+        #     print("alpha: ", self.alpha)
+        #     print("b: ", b)
+        #     print("beta: ", self.beta)
+        #     print("c: ", c)
+        #     print("gamma: ", gamma_dock, gamma)
+        #     pass
         
 
 def main(args=None, parser_args=None):
