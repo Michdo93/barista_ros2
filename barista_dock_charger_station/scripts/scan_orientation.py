@@ -14,7 +14,7 @@ class MinimalSubscriber(Node):
         super().__init__('scan_orientation')
         self.subscription = self.create_subscription(
             LaserScan,
-            '/barista_1/scan',
+            '/barista_2/scan',
             self.listener_callback,
             10)
         self.subscription  # prevent unused variable warning
@@ -30,7 +30,6 @@ class MinimalSubscriber(Node):
         front_range = np_ranges[int(ranges_length/2)]
         right_range = np_ranges[int(ranges_length/4)]
         left_range = np_ranges[int(3*ranges_length/4)]
-        print("lidar readings: ", ranges_length)
         print(front_range)
 
 def main(args=None):
