@@ -32,9 +32,11 @@ class DockDetector(Node):
         self.dock_width = 0.30 # dock width in meters
         self.dock_width_th = 0.03 # detected dock width tolerance in meters
         self.max_dock_dist = 2.0 # maximum dock detected distance
-        self.lidar_to_center = 0.05
+        self.lidar_to_center = 0.25
         self.orientation_type = None
         self.lidar_readings_length = None
+        self.obstacle = []
+        self.mean_dock_ranges = None
         
         # Converts the index number to corresponding angle
         self.index2angle = lambda r: r/(self.lidar_readings_length/self.fov)
@@ -88,7 +90,7 @@ class DockDetector(Node):
         
         
     def server_callback(self, request, response):
-        angle_th = 1 # angle tolerance (in degrees)
+        angle_th = 2 # angle tolerance (in degrees)
         front_lidar_angle = self.fov / 2
         docked = False
         centered = False
@@ -96,44 +98,50 @@ class DockDetector(Node):
         while not robot_oriented:
             self.process_scan()
             if len(self.obstacle):
-                # print(self.dock_left_edge_angle, self.dock_center_angle, self.dock_right_edge_angle)
                 if self.dock_center_angle > (front_lidar_angle + angle_th):
                     self.rotate("left")
                 elif self.dock_center_angle < (front_lidar_angle - angle_th):
-                    self.rotate("right")
+                    self.rotate("left")
                 else:
                     self.stop_robot()
                     robot_oriented = True
-                    centered = abs(self.alpha - self.beta) < 5 # 5 degree tolerance
-                    # print(self.alpha, self.beta, self.alpha - self.beta)
+                    centered = abs(self.alpha - self.beta) < 2
                     print("oriented")
             else:
-                self.rotate("right")
-                print("dock not found, rotating to try and find it...")
+                self.rotate("left", w=0.2)
+                print("dock NOT found, rotating to try and find it...")
                 
         if not centered:
             parallel = False
+            direction = None
             while not parallel:
                 print("processing scan")
                 self.process_scan()
                 if len(self.obstacle):
                     print("angles")
-                    left_edge = abs(self.dock_left_edge_angle - front_lidar_angle)
-                    # print(left_edge, self.dock_right_edge_angle, self.alpha, self.beta)
-                    if left_edge + 3 < self.beta:
-                        print("ROTATIIIIING LEFT")
-                        self.rotate("left", w=0.1)
-                    elif left_edge - 3  > self.beta:
-                        self.rotate("right", w=0.1)
-                        print("ROTATIIIIIIING RIGHT")
+                    left_edge = front_lidar_angle - self.dock_left_edge_angle 
+                    if direction is None:
+                        if left_edge + 3 < self.beta:
+                            print("ROTATIIIIING LEFT")
+                            print(left_edge, self.beta)
+                            direction = "left"
+                        elif left_edge - 3  > self.beta:
+                            print("ROTATIIIIIIING RIGHT")
+                            print(left_edge, self.beta)
+                            direction = "right"
+
+                    print(left_edge, self.dock_right_edge_angle, self.alpha, self.beta)
+                    if (left_edge + 3 < self.beta) or (left_edge - 3  > self.beta):
+                        self.rotate(direction, w=0.15)
+                        print("ROTATIIIIIIING   " + direction)
                     else:
                         self.stop_robot()
                         print("ROBOT IS NOW PARALELL")
                         parallel = True
                     
-                    # self.stop_robot()
                 else:
-                    print("ELSE")
+                    print("no obstacle detected while paralleling")
+                    direction = None
             
             # Caminar paralelo al cuakcargador y girar 90 grados
             go_forward = self.beta < self.alpha
@@ -141,16 +149,14 @@ class DockDetector(Node):
             while not aligned:
                 self.process_scan()
                 
-                
                 if len(self.obstacle):
-                    if abs(self.alpha - self.beta) > 5:
+                    if self.dock_center_angle < 89 and self.dock_center_angle > 91:
                         print("centering to dock...")
                         if go_forward:
                             self.forward()
                         else:
                             self.backward()
                     else:
-                        print(self.alpha - self.beta)
                         odom_initial = self.odom_pose.pose.position.x
                         while abs(self.odom_pose.pose.position.x - odom_initial) < self.lidar_to_center:
                             self.forward()
@@ -166,6 +172,7 @@ class DockDetector(Node):
                     self.rotate("right", w=0.3)
                 else:
                     self.stop_robot()
+                    print("CENTERED")
             
         else:
             print("CENTERED")
@@ -174,7 +181,7 @@ class DockDetector(Node):
         print("LAST PART")
         while not docked:
             self.process_scan()
-            while self.front_range > 0.14:
+            while self.front_range > 0.16:
                 self.process_scan()
                 self.forward()
                 if self.dock_center_angle > 181:
@@ -198,7 +205,8 @@ class DockDetector(Node):
         self.lidar_readings_length = len(self.ranges)       # number of lidar readings
         self.front_range_ix = int(self.lidar_readings_length/2)
         self.front_range = self.ranges[self.front_range_ix]
-        self.process_scan()
+        self.right_side_ix = int(self.lidar_readings_length/4)
+        self.right_side = self.ranges[self.right_side_ix]
         
     def odom_callback(self, msg):
         self.odom_pose = msg.pose
@@ -229,8 +237,7 @@ class DockDetector(Node):
         self.publisher.publish(self.cmd)
         
     def process_scan(self): 
-        np_ranges = np.array(self.ranges)                   # converts ranges to numpy array
-        np_ranges = np.nan_to_num(np_ranges, nan=9999)
+        np_ranges = np.array(self.ranges)          
         abs_np_reading_jumps = np.abs(np.diff(np_ranges))   # absolute values of the reading jumps of each consecutive value
         condition = abs_np_reading_jumps > 0.15              # if reading jump is more than 17 cm, it passes the condition
         self.big_reading_jumps = np.where(condition)[0]          # extracts index of reading jumps that pass the condition 
@@ -241,7 +248,7 @@ class DockDetector(Node):
                                                                             
         self.continuous_readings.append(np_ranges[1:][self.big_reading_jumps[-1]:]) # appends the last readings section from last big reading
                                                                                # jump to end of array
-        self.obstacle = [] # creates empty obstacle array
+        # self.obstacle = [] # creates empty obstacle array
         orientation_type = None
         for i, reading in enumerate(self.continuous_readings):  # loops through each continuous section AND each reading in that section
                                                                 # in continuous_readings array
@@ -271,42 +278,48 @@ class DockDetector(Node):
  
             
             try:
-                b = eval_reading[0]             # first value of the current continuous section
+                self.b = eval_reading[0]             # first value of the current continuous section
                 a = eval_reading[-1]            # last value of the current continuous section. They make a triangle with robot
                 gamma = self.index2angle(pre_angle)  # angle between a and b
-                c = math.sqrt(math.pow(a,2) + math.pow(b,2) - 2 * a * b * math.cos(math.radians(gamma))) # cosine law to find continuous section length
+                c = math.sqrt(math.pow(a,2) + math.pow(self.b,2) - 2 * a * self.b * math.cos(math.radians(gamma))) # cosine law to find continuous section length
                 if c > (self.dock_width-self.dock_width_th) and c < (self.dock_width+self.dock_width_th):       # if c is similar to the length of the dock
-                    if b < self.max_dock_dist:                 # if the first value of the current continuous section is closer than 2m
-                        gamma_dock = gamma
-                        self.orientation_type = orientation_type
-                        self.obstacle = eval_reading.copy() # save continous section as obstacle (dock)
-                        # print("dock found")
-                        dock_right_edge_ix = self.big_reading_jumps[i - 1]
-                        dock_left_edge_ix = self.big_reading_jumps[i]
-                        dock_center_ix = dock_right_edge_ix + (dock_left_edge_ix - dock_right_edge_ix)/2
-                        self.dock_right_edge_angle = self.index2angle(dock_right_edge_ix)
-                        self.dock_left_edge_angle = self.index2angle(dock_left_edge_ix)
-                        self.dock_center_angle = self.index2angle(dock_center_ix)
-                        # print(self.dock_center_angle)
-                        self.alpha = math.degrees( math.asin(a * math.sin(math.radians(gamma_dock)) / c))  # law of sines
-                        self.beta = 180 - self.alpha - gamma_dock
-                        break
+                    if self.b < self.max_dock_dist:                 # if the first value of the current continuous section is closer than 2m
+                        if self.mean_dock_ranges is None:
+                            self.mean_dock_ranges = np.nanmean(eval_reading)
+                        if np.abs(np.nanmean(eval_reading) - self.mean_dock_ranges) < 0.1:
+                              
+                            self.obstacle = eval_reading.copy() # save continous section as obstacle (dock)
+                            self.mean_dock_ranges = np.nanmean(eval_reading)
+                            
+                            gamma_dock = gamma
+                            self.orientation_type = orientation_type
+                                
+                            print("mean ranges: ", np.nanmean(self.obstacle), len(self.obstacle), self.big_reading_jumps[i-1])
+                            dock_right_edge_ix = self.big_reading_jumps[i-1]
+                            dock_left_edge_ix = self.big_reading_jumps[i]
+                            dock_center_ix = dock_right_edge_ix + (dock_left_edge_ix - dock_right_edge_ix)/2
+                            self.dock_right_edge_angle = self.index2angle(dock_right_edge_ix)
+                            self.dock_left_edge_angle = self.index2angle(dock_left_edge_ix)
+                            self.dock_center_angle = self.index2angle(dock_center_ix)
+                            # print(self.dock_center_angle)
+                            self.alpha = math.degrees( math.asin(a * math.sin(math.radians(gamma_dock)) / c))  # law of sines
+                            self.beta = 180 - self.alpha - gamma_dock
+               
+                            front_lidar_angle = self.fov / 2
+                            left_edge = front_lidar_angle - self.dock_left_edge_angle
+                       
+                            break
+                        else:
+                            print("there is a different obstacle in the range:  ", np.nanmean(eval_reading))
+                            
                     else:
-                        # print(b)
-                        print("possible dock too far from robot")   
+                
+                           
                         pass
             except IndexError:
                 pass
             
-        # if len(self.obstacle):
-        #     print("a: ", a)
-        #     print("alpha: ", self.alpha)
-        #     print("b: ", b)
-        #     print("beta: ", self.beta)
-        #     print("c: ", c)
-        #     print("gamma: ", gamma_dock, gamma)
-        #     pass
-        
+       
 
 def main(args=None, parser_args=None):
     rclpy.init(args=args)
