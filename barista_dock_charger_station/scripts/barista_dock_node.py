@@ -54,8 +54,8 @@ class DockDetector(Node):
         self.ranges = []
         self.dock_width = 0.30 # dock width in meters
         self.dock_width_th = 0.03 # detected dock width tolerance in meters
-        self.max_dock_dist = 5.0 # maximum dock detected distance
-        self.lidar_to_center = 0.103
+        self.max_dock_dist = 1.6 # maximum dock detected distance
+        self.lidar_to_center = 0.08
         self.orientation_type = None
         self.lidar_readings_length = None
         self.obstacle = []
@@ -134,7 +134,7 @@ class DockDetector(Node):
                     self.stop_robot()
                     robot_oriented = True
                     # centered = abs(self.alpha - self.beta) < 4 
-                    centered = (abs(abs(self.dock_center_angle - self.dock_left_edge_angle) - abs(self.dock_center_angle - self.dock_right_edge_angle)) <= 2) & (self.alpha < 90) & (self.beta < 90)
+                    centered = (abs(abs(self.dock_center_angle - self.dock_left_edge_angle) - abs(self.dock_center_angle - self.dock_right_edge_angle)) <= 10) & (self.alpha < 90) & (self.beta < 90)
                     print("oriented, centered: {}".format(centered))
                     # if not centered:
                     #     response.success = True
@@ -161,7 +161,7 @@ class DockDetector(Node):
                             print(theta, self.beta)
                             direction = "right"
 
-                    print(theta, self.dock_right_edge_angle, self.alpha, self.beta)
+                    print(theta, self.beta)
                     if (theta + 1 < self.beta) or (theta - 1  > self.beta):
                         self.rotate(direction, w=0.10)
                         print("ROTATIIIIIIING   " + direction)
@@ -183,7 +183,8 @@ class DockDetector(Node):
                 if len(self.obstacle):
                     # if self.dock_center_angle < 89 or self.dock_center_angle > 91:
                     print("omega: {}".format(math.degrees(self.omega)))
-                    if (abs(math.degrees(self.omega) - 90) >= 2) or (abs(self.dock_center_angle-(90)) >= 2):
+                    # if (abs(math.degrees(self.omega) - 90) >= 2) or (abs(self.dock_center_angle-(90)) >= 2):
+                    if (abs(math.degrees(self.omega) - 90) >= 2):
                     # if abs(self.a - self.b) >= 0.03:
                         print("centering to dock...")
                         if go_forward:
@@ -237,14 +238,14 @@ class DockDetector(Node):
                 control_variable = math.radians(self.dock_center_angle)
                 # CONTROLLER APPROACH
                 w = self.angular_controller.update(control_variable) # Get angular velocity
-                while abs(w) > 1:
-                    w /= 10.0
+                # while abs(w) > 1:
+                #     w /= 10.0
                 # Get linear velocity
                 # xvel = self.linear_controller.update(self.odom_pose.pose.position.x)
                 print(math.degrees(control_variable), -w)
-                perform_control = (self.front_range > 0.16) or (math.degrees(control_variable) > setpoint+th_setpoint) or (math.degrees(control_variable) < setpoint - th_setpoint)
+                perform_control = (self.front_range > 0.12) or (math.degrees(control_variable) > setpoint+th_setpoint) or (math.degrees(control_variable) < setpoint - th_setpoint)
                 # Move according to the controller
-                self.rotate(direction=None, w=-w, x=0.05)
+                self.rotate(direction=None, w=-w, x=0.1)
                 
                 # MANUAL APPROACH
                 # self.forward()
@@ -307,7 +308,7 @@ class DockDetector(Node):
     def process_scan(self): 
         np_ranges = np.array(self.ranges)          
         abs_np_reading_jumps = np.abs(np.diff(np_ranges))   # absolute values of the reading jumps of each consecutive value
-        condition = abs_np_reading_jumps > 0.15              # if reading jump is more than 17 cm, it passes the condition
+        condition = abs_np_reading_jumps > 0.20             # if reading jump is more than 17 cm, it passes the condition
         self.big_reading_jumps = np.where(condition)[0]          # extracts index of reading jumps that pass the condition 
         
         self.continuous_readings = [np_ranges[:self.big_reading_jumps[0]]] # creates array of first readings section until first big reading jump   
@@ -376,9 +377,7 @@ class DockDetector(Node):
                             # obtain omega
                             d = math.sqrt( math.pow(self.a,2) + math.pow(self.dock_width/2,2) - self.a*self.dock_width*math.cos(math.radians(self.beta)) )
                             self.omega = math.asin( (self.a/d) * math.sin(math.radians(self.beta)) )
-                            # print("alpha: {}, alpha_cos: {}".format(self.alpha, alpha2))
-                            # print("a: ", self.a, "b: ", self.b, "alpha: ", self.alpha, "beta: ", self.beta)
-                       
+                            print(len(self.obstacle), self.dock_center_angle)
                             break
                         else:
                             # print("there is a different obstacle in the range:  ", np.nanmean(eval_reading), self.big_reading_jumps[i-1])
