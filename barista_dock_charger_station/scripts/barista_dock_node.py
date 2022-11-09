@@ -115,153 +115,161 @@ class DockDetector(Node):
         
         
     def server_callback(self, request, response):
-        angle_th = 2 # angle tolerance (in degrees)
-        front_lidar_angle = self.fov / 2
-        docked = False
-        centered = False
-        robot_oriented = False
-        self.mean_dock_ranges = None
-        self.obstacle = []
-        while not robot_oriented:
-            self.process_scan()
-            if len(self.obstacle):
-                print("1: dock center angle: ", self.dock_center_angle)
-                if self.dock_center_angle > (front_lidar_angle + angle_th):
-                    self.rotate("left", w=0.2)
-                elif self.dock_center_angle < (front_lidar_angle - angle_th):
-                    self.rotate("left", w=0.2)
-                else:
-                    self.stop_robot()
-                    robot_oriented = True
-                    # centered = abs(self.alpha - self.beta) < 4 
-                    centered = (abs(abs(self.dock_center_angle - self.dock_left_edge_angle) - abs(self.dock_center_angle - self.dock_right_edge_angle)) <= 10) & (self.alpha < 90) & (self.beta < 90)
-                    print("oriented, centered: {}".format(centered))
-                    # if not centered:
-                    #     response.success = True
-                    #     return response
-                 
-            else:
-                self.rotate("left", w=0.2)
-                print("dock NOT found, rotating to try and find it...")
-                
-        if not centered:
-            parallel = False
-            direction = None
-            while not parallel:
+        if request.dock_mode:
+            angle_th = 2 # angle tolerance (in degrees)
+            front_lidar_angle = self.fov / 2
+            docked = False
+            centered = False
+            robot_oriented = False
+            self.mean_dock_ranges = None
+            self.obstacle = []
+            while not robot_oriented:
                 self.process_scan()
                 if len(self.obstacle):
-                    theta = front_lidar_angle - self.dock_left_edge_angle 
-                    if direction is None:
-                        if theta + 1 < self.beta:
-                            print("ROTATIIIIING LEFT")
-                            print(theta, self.beta)
-                            direction = "left"
-                        elif theta - 1  > self.beta:
-                            print("ROTATIIIIIIING RIGHT")
-                            print(theta, self.beta)
-                            direction = "right"
-
-                    print(theta, self.beta)
-                    if (theta + 1 < self.beta) or (theta - 1  > self.beta):
-                        self.rotate(direction, w=0.10)
-                        print("ROTATIIIIIIING   " + direction)
+                    print("1: dock center angle: ", self.dock_center_angle)
+                    if self.dock_center_angle > (front_lidar_angle + angle_th):
+                        self.rotate("left", w=0.2)
+                    elif self.dock_center_angle < (front_lidar_angle - angle_th):
+                        self.rotate("left", w=0.2)
                     else:
                         self.stop_robot()
-                        print("ROBOT IS NOW PARALELL")
-                        parallel = True
+                        robot_oriented = True
+                        # centered = abs(self.alpha - self.beta) < 4 
+                        centered = (abs(abs(self.dock_center_angle - self.dock_left_edge_angle) - abs(self.dock_center_angle - self.dock_right_edge_angle)) <= 10) & (self.alpha < 90) & (self.beta < 90)
+                        print("oriented, centered: {}".format(centered))
+                        # if not centered:
+                        #     response.success = True
+                        #     return response
                     
                 else:
-                    print("no obstacle detected while paralleling")
-                    direction = None
-            
-            go_forward = self.beta < self.alpha
-            print(self.beta, self.alpha, go_forward)
-            aligned = False
-            while not aligned:
-                self.process_scan()
-                
-                if len(self.obstacle):
-                    # if self.dock_center_angle < 89 or self.dock_center_angle > 91:
-                    print("omega: {}".format(math.degrees(self.omega)))
-                    # if (abs(math.degrees(self.omega) - 90) >= 2) or (abs(self.dock_center_angle-(90)) >= 2):
-                    if (abs(math.degrees(self.omega) - 90) >= 2):
-                    # if abs(self.a - self.b) >= 0.03:
-                        print("centering to dock...")
-                        if go_forward:
-                            self.forward()
-                        else:
-                            self.backward()
-                    else:
-                        odom_initial = self.odom_pose.pose.position.x
-                        while abs(self.odom_pose.pose.position.x - odom_initial) < self.lidar_to_center:
-                            self.forward()
-                        self.stop_robot()
-                        aligned = True
-                else:
-                    print("no obstacle, not doing last part")
-            
-            while not centered:
-                self.process_scan()
-                print("2: dock center angle: ", self.dock_center_angle)
-                centered = self.dock_center_angle > 179
-                if not centered:
-                    self.rotate("right", w=0.2)
-                elif self.dock_center_angle > 181:
                     self.rotate("left", w=0.2)
-                else:
-                    self.stop_robot()
-                    print("CENTERED")
-            
-        else:
-            print("CENTERED")
-            
-        
-        print("LAST PART")
-        while not docked:
-            # self.process_scan()
-            
-            perform_control = True
-            # Set linear controller setpoint
-            initial_odom = self.odom_pose.pose.position.x
-            goal_odom = None
-            self.linear_controller.setPoint(goal_odom)
-            # Set angular controller setpoint
-            th_setpoint = 2
-            setpoint = front_lidar_angle
-            self.angular_controller.setPoint(math.radians(setpoint))
-            
-            # while (self.front_range > 0.16):
-            while perform_control:
-                self.process_scan()
-                # theta = self.dock_left_edge_angle - front_lidar_angle
-                # omega = math.radians( 180 - self.beta - theta ) # controller's input
-                control_variable = math.radians(self.dock_center_angle)
-                # CONTROLLER APPROACH
-                w = self.angular_controller.update(control_variable) # Get angular velocity
-                # while abs(w) > 1:
-                #     w /= 10.0
-                # Get linear velocity
-                # xvel = self.linear_controller.update(self.odom_pose.pose.position.x)
-                print(math.degrees(control_variable), -w)
-                perform_control = (self.front_range > 0.12) or (math.degrees(control_variable) > setpoint+th_setpoint) or (math.degrees(control_variable) < setpoint - th_setpoint)
-                # Move according to the controller
-                self.rotate(direction=None, w=-w, x=0.1)
+                    print("dock NOT found, rotating to try and find it...")
+                    
+            if not centered:
+                parallel = False
+                direction = None
+                while not parallel:
+                    self.process_scan()
+                    if len(self.obstacle):
+                        theta = front_lidar_angle - self.dock_left_edge_angle 
+                        if direction is None:
+                            if theta + 1 < self.beta:
+                                print("ROTATIIIIING LEFT")
+                                print(theta, self.beta)
+                                direction = "left"
+                            elif theta - 1  > self.beta:
+                                print("ROTATIIIIIIING RIGHT")
+                                print(theta, self.beta)
+                                direction = "right"
+
+                        print(theta, self.beta)
+                        if (theta + 1 < self.beta) or (theta - 1  > self.beta):
+                            self.rotate(direction, w=0.10)
+                            print("ROTATIIIIIIING   " + direction)
+                        else:
+                            self.stop_robot()
+                            print("ROBOT IS NOW PARALELL")
+                            parallel = True
+                        
+                    else:
+                        print("no obstacle detected while paralleling")
+                        direction = None
                 
-                # MANUAL APPROACH
-                # self.forward()
-                # if self.dock_center_angle > 181:
-                #     self.rotate("left", w=0.3)
-                # else:
-                #     self.forward()
+                go_forward = self.beta < self.alpha
+                print(self.beta, self.alpha, go_forward)
+                aligned = False
+                while not aligned:
+                    self.process_scan()
+                    
+                    if len(self.obstacle):
+                        # if self.dock_center_angle < 89 or self.dock_center_angle > 91:
+                        print("omega: {}".format(math.degrees(self.omega)))
+                        # if (abs(math.degrees(self.omega) - 90) >= 2) or (abs(self.dock_center_angle-(90)) >= 2):
+                        if (abs(math.degrees(self.omega) - 90) >= 2):
+                        # if abs(self.a - self.b) >= 0.03:
+                            print("centering to dock...")
+                            if go_forward:
+                                self.forward()
+                            else:
+                                self.backward()
+                        else:
+                            odom_initial = self.odom_pose.pose.position.x
+                            while abs(self.odom_pose.pose.position.x - odom_initial) < self.lidar_to_center:
+                                self.forward()
+                            self.stop_robot()
+                            aligned = True
+                    else:
+                        print("no obstacle, not doing last part")
+                
+                while not centered:
+                    self.process_scan()
+                    print("2: dock center angle: ", self.dock_center_angle)
+                    centered = self.dock_center_angle > 179
+                    if not centered:
+                        self.rotate("right", w=0.2)
+                    elif self.dock_center_angle > 181:
+                        self.rotate("left", w=0.2)
+                    else:
+                        self.stop_robot()
+                        print("CENTERED")
+                
+            else:
+                print("CENTERED")
+                
+            
+            print("LAST PART")
+            while not docked:
+                # self.process_scan()
+                
+                perform_control = True
+                # Set linear controller setpoint
+                initial_odom = self.odom_pose.pose.position.x
+                goal_odom = None
+                self.linear_controller.setPoint(goal_odom)
+                # Set angular controller setpoint
+                th_setpoint = 2
+                setpoint = front_lidar_angle
+                self.angular_controller.setPoint(math.radians(setpoint))
+                
+                # while (self.front_range > 0.16):
+                while perform_control:
+                    self.process_scan()
+                    # theta = self.dock_left_edge_angle - front_lidar_angle
+                    # omega = math.radians( 180 - self.beta - theta ) # controller's input
+                    control_variable = math.radians(self.dock_center_angle)
+                    # CONTROLLER APPROACH
+                    w = self.angular_controller.update(control_variable) # Get angular velocity
+                    # while abs(w) > 1:
+                    #     w /= 10.0
+                    # Get linear velocity
+                    # xvel = self.linear_controller.update(self.odom_pose.pose.position.x)
+                    print(math.degrees(control_variable), -w)
+                    perform_control = (self.front_range > 0.12) or (math.degrees(control_variable) > setpoint+th_setpoint) or (math.degrees(control_variable) < setpoint - th_setpoint)
+                    # Move according to the controller
+                    self.rotate(direction=None, w=-w, x=0.1)
+                    
+                    # MANUAL APPROACH
+                    # self.forward()
+                    # if self.dock_center_angle > 181:
+                    #     self.rotate("left", w=0.3)
+                    # else:
+                    #     self.forward()
+                self.stop_robot()
+                docked = True
+            print("DOCKED!")
+                
+                
+                
+                
+            response.success = True
+            return response   
+        else:
+            self.backward()
+            sleep(6)
             self.stop_robot()
-            docked = True
-        print("DOCKED!")
-            
-            
-            
-               
-        response.success = True
-        return response    
+            response.success = True
+            return response
+             
         
     def scan_callback(self, msg):
         # length of ranges is 720 for simulation, 1000 for rplidar a1, 726 for Hokuyo URG-04LX-UG01 and
