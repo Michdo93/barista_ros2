@@ -12,13 +12,15 @@ from time import sleep, time
 from math import degrees, radians
 from nav_msgs.msg import Odometry
 from geometry_msgs.msg import Twist
-from sensor_msgs.msg import LaserScan
+from sensor_msgs.msg import LaserScan, BatteryState
 from geometry_msgs.msg import PoseWithCovariance
 from geometry_msgs.msg import TwistWithCovariance
 from rclpy.executors import MultiThreadedExecutor
 from rclpy.qos import ReliabilityPolicy, QoSProfile
 from rclpy.callback_groups import ReentrantCallbackGroup
 from barista_dock_charger_station.srv import DockChargerStation
+from barista_dock_charger_station.msg import FleetDockStatus
+
 
 class Controller:
     def __init__(self, P=0.0, D=0.0, set_point=0):
@@ -107,8 +109,20 @@ class DockDetector(Node):
         )
         self.odom_subscription  # prevent unused variable warning
         
+        self.battery_subscription = self.create_subscription(
+            BatteryState,
+            '{}/battery_state'.format(robot_name),
+            self.battery_state_callback,
+            QoSProfile(
+                depth=1, reliability=ReliabilityPolicy.BEST_EFFORT
+            ),
+            callback_group=self.group1
+        )
+        
         # velocity publisher
         self.publisher = self.create_publisher(Twist, '{}/cmd_vel'.format(robot_name), 10)
+        
+        self.docked_publisher_ = self.create_publisher(FleetDockStatus, '{}/docked_status'.format(robot_name), 10)
         
         # velocity command
         self.cmd = Twist()
@@ -285,6 +299,16 @@ class DockDetector(Node):
     def odom_callback(self, msg):
         self.odom_pose = msg.pose
         self.odom_twist = msg.twist
+        
+    def battery_state_callback(self, msg):
+        power_supply_status = msg.power_supply_status
+        docked_msg = FleetDockStatus()
+        if (power_supply_status == 1) or (power_supply_status == 4):
+            docked_msg.fleet_dock_status_array = True
+            self.docked_publisher_.publish(docked_msg)
+        else:
+            docked_msg.fleet_dock_status_array = False
+            self.docked_publisher_.publish(docked_msg)
         
     def rotate(self, direction, w=0.5, x=0.0):
         if direction == "left":
