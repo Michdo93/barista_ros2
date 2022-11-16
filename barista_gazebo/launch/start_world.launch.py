@@ -30,6 +30,10 @@ def generate_launch_description():
     gazebo_plugins_name = "gazebo_plugins"
     gazebo_plugins_name_path_install_dir = get_package_prefix(gazebo_plugins_name)
 
+    # The slotcar plugin is inside here
+    plugin_pkg = "rmf_robot_sim_gz_classic_plugins"
+    plugin_dir = get_package_prefix(plugin_pkg)
+
     
 
     if 'GAZEBO_MODEL_PATH' in os.environ:
@@ -38,9 +42,10 @@ def generate_launch_description():
         os.environ['GAZEBO_MODEL_PATH'] =  install_dir + "/share" + ':' + extra_models_path
 
     if 'GAZEBO_PLUGIN_PATH' in os.environ:
-        os.environ['GAZEBO_PLUGIN_PATH'] = os.environ['GAZEBO_PLUGIN_PATH'] + ':' + install_dir + '/lib' + ':' + gazebo_plugins_name_path_install_dir + '/lib'
+        os.environ['GAZEBO_PLUGIN_PATH'] = os.environ['GAZEBO_PLUGIN_PATH'] + ':' + install_dir + '/lib' + ':' + gazebo_plugins_name_path_install_dir + '/lib' + ':' + \
+            plugin_dir + '/lib' + '/rmf_robot_sim_gz_classic_plugins'
     else:
-        os.environ['GAZEBO_PLUGIN_PATH'] = install_dir + '/lib' + ':' + gazebo_plugins_name_path_install_dir + '/lib' 
+        os.environ['GAZEBO_PLUGIN_PATH'] = install_dir + '/lib' + ':' + gazebo_plugins_name_path_install_dir + '/lib'  + ':' + plugin_dir + '/lib' + '/rmf_robot_sim_gz_classic_plugins'
 
     print("GAZEBO MODELS PATH=="+str(os.environ["GAZEBO_MODEL_PATH"]))
     print("GAZEBO PLUGINS PATH=="+str(os.environ["GAZEBO_PLUGIN_PATH"]))

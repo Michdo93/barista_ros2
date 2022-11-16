@@ -128,9 +128,9 @@ class DockDetector(Node):
                 if len(self.obstacle):
                     print("1: dock center angle: ", self.dock_center_angle)
                     if self.dock_center_angle > (front_lidar_angle + angle_th):
-                        self.rotate("left", w=0.2)
+                        self.rotate("left", w=1.2)
                     elif self.dock_center_angle < (front_lidar_angle - angle_th):
-                        self.rotate("left", w=0.2)
+                        self.rotate("left", w=1.2)
                     else:
                         self.stop_robot()
                         robot_oriented = True
@@ -164,7 +164,7 @@ class DockDetector(Node):
 
                         print(theta, self.beta)
                         if (theta + 1 < self.beta) or (theta - 1  > self.beta):
-                            self.rotate(direction, w=0.10)
+                            self.rotate(direction, w=1.10)
                             print("ROTATIIIIIIING   " + direction)
                         else:
                             self.stop_robot()
@@ -206,9 +206,9 @@ class DockDetector(Node):
                     print("2: dock center angle: ", self.dock_center_angle)
                     centered = self.dock_center_angle > 179
                     if not centered:
-                        self.rotate("right", w=0.2)
+                        self.rotate("right", w=1.2)
                     elif self.dock_center_angle > 181:
-                        self.rotate("left", w=0.2)
+                        self.rotate("left", w=1.2)
                     else:
                         self.stop_robot()
                         print("CENTERED")
@@ -420,7 +420,7 @@ def main(args=None, parser_args=None):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Dock node')
-    parser.add_argument('-robot_name', help='Robot name', default='barista_2')
+    parser.add_argument('-robot_name', help='Robot name', default='barista_1')
     parser.add_argument('-fov', type=float, help='Laser field of vision', default=360)
     parser.add_argument('-a_P', type=float, help='angular controller proportional term', default=0.9)
     parser.add_argument('-a_D', type=float, help='angular controller derivative term', default=0.05)

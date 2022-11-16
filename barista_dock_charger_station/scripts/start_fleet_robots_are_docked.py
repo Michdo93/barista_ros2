@@ -21,7 +21,7 @@ class MultiDockStatus(Node):
 
 
         self.declare_parameter('fleet_name', "barista")
-        self.declare_parameter('fleet_robots_number', 3)
+        self.declare_parameter('fleet_robots_number', 2)
         self.getting_params()
 
         self.fleet_docked_status_array = [False] * self.fleet_robots_number
