@@ -102,6 +102,40 @@ Visualization Manager:
           Value: true
         barista_1/odom:
           Value: true
+        barista_1/plate_bottom_link:
+          Value: true
+        barista_1/plate_middle_link:
+          Value: true
+        barista_1/plate_top_link:
+          Value: true
+        barista_1/pole_bottom_0_link:
+          Value: true
+        barista_1/pole_bottom_1_link:
+          Value: true
+        barista_1/pole_bottom_2_link:
+          Value: true
+        barista_1/pole_bottom_3_link:
+          Value: true
+        barista_1/pole_bottom_4_link:
+          Value: true
+        barista_1/pole_bottom_5_link:
+          Value: true
+        barista_1/pole_middle_0_link:
+          Value: true
+        barista_1/pole_middle_1_link:
+          Value: true
+        barista_1/pole_middle_2_link:
+          Value: true
+        barista_1/pole_middle_3_link:
+          Value: true
+        barista_1/pole_top_0_link:
+          Value: true
+        barista_1/pole_top_1_link:
+          Value: true
+        barista_1/pole_top_2_link:
+          Value: true
+        barista_1/pole_top_3_link:
+          Value: true
         barista_1/wheel_left_link:
           Value: true
         barista_1/wheel_right_link:
@@ -130,6 +164,40 @@ Visualization Manager:
           Value: true
         barista_2/odom:
           Value: true
+        barista_2/plate_bottom_link:
+          Value: true
+        barista_2/plate_middle_link:
+          Value: true
+        barista_2/plate_top_link:
+          Value: true
+        barista_2/pole_bottom_0_link:
+          Value: true
+        barista_2/pole_bottom_1_link:
+          Value: true
+        barista_2/pole_bottom_2_link:
+          Value: true
+        barista_2/pole_bottom_3_link:
+          Value: true
+        barista_2/pole_bottom_4_link:
+          Value: true
+        barista_2/pole_bottom_5_link:
+          Value: true
+        barista_2/pole_middle_0_link:
+          Value: true
+        barista_2/pole_middle_1_link:
+          Value: true
+        barista_2/pole_middle_2_link:
+          Value: true
+        barista_2/pole_middle_3_link:
+          Value: true
+        barista_2/pole_top_0_link:
+          Value: true
+        barista_2/pole_top_1_link:
+          Value: true
+        barista_2/pole_top_2_link:
+          Value: true
+        barista_2/pole_top_3_link:
+          Value: true
         barista_2/wheel_left_link:
           Value: true
         barista_2/wheel_right_link:
@@ -146,10 +214,6 @@ Visualization Manager:
           barista_1/odom:
             barista_1/base_footprint:
               barista_1/base_link:
-                barista_1/barista_bottom_link:
-                  {}
-                barista_1/barista_top_link:
-                  {}
                 barista_1/caster_back_link:
                   {}
                 barista_1/caster_front_link:
@@ -162,11 +226,104 @@ Visualization Manager:
                   {}
                 barista_1/gyro_link:
                   {}
-                barista_1/laser_sensor_link:
+                barista_1/plate_bottom_link:
+                  {}
+                barista_1/plate_middle_link:
+                  barista_1/barista_bottom_link:
+                    {}
+                  barista_1/laser_sensor_link:
+                    {}
+                barista_1/plate_top_link:
+                  barista_1/barista_top_link:
+                    {}
+                barista_1/pole_bottom_0_link:
+                  {}
+                barista_1/pole_bottom_1_link:
+                  {}
+                barista_1/pole_bottom_2_link:
+                  {}
+                barista_1/pole_bottom_3_link:
+                  {}
+                barista_1/pole_bottom_4_link:
+                  {}
+                barista_1/pole_bottom_5_link:
+                  {}
+                barista_1/pole_middle_0_link:
+                  {}
+                barista_1/pole_middle_1_link:
+                  {}
+                barista_1/pole_middle_2_link:
+                  {}
+                barista_1/pole_middle_3_link:
+                  {}
+                barista_1/pole_top_0_link:
+                  {}
+                barista_1/pole_top_1_link:
+                  {}
+                barista_1/pole_top_2_link:
+                  {}
+                barista_1/pole_top_3_link:
                   {}
                 barista_1/wheel_left_link:
                   {}
                 barista_1/wheel_right_link:
+                  {}
+          barista_2/odom:
+            barista_2/base_footprint:
+              barista_2/base_link:
+                barista_2/caster_back_link:
+                  {}
+                barista_2/caster_front_link:
+                  {}
+                barista_2/cliff_sensor_front_link:
+                  {}
+                barista_2/cliff_sensor_left_link:
+                  {}
+                barista_2/cliff_sensor_right_link:
+                  {}
+                barista_2/gyro_link:
+                  {}
+                barista_2/plate_bottom_link:
+                  {}
+                barista_2/plate_middle_link:
+                  barista_2/barista_bottom_link:
+                    {}
+                  barista_2/laser_sensor_link:
+                    {}
+                barista_2/plate_top_link:
+                  barista_2/barista_top_link:
+                    {}
+                barista_2/pole_bottom_0_link:
+                  {}
+                barista_2/pole_bottom_1_link:
+                  {}
+                barista_2/pole_bottom_2_link:
+                  {}
+                barista_2/pole_bottom_3_link:
+                  {}
+                barista_2/pole_bottom_4_link:
+                  {}
+                barista_2/pole_bottom_5_link:
+                  {}
+                barista_2/pole_middle_0_link:
+                  {}
+                barista_2/pole_middle_1_link:
+                  {}
+                barista_2/pole_middle_2_link:
+                  {}
+                barista_2/pole_middle_3_link:
+                  {}
+                barista_2/pole_top_0_link:
+                  {}
+                barista_2/pole_top_1_link:
+                  {}
+                barista_2/pole_top_2_link:
+                  {}
+                barista_2/pole_top_3_link:
+                  {}
+                barista_2/wheel_left_link:
+                  {}
+                barista_2/wheel_right_link:
                   {}
       Update Interval: 0
       Value: true
@@ -236,6 +393,91 @@ Visualization Manager:
               Show Axes: false
               Show Trail: false
             laser_sensor_link:
+              Alpha: 1
+              Show Axes: false
+              Show Trail: false
+              Value: true
+            plate_bottom_link:
+              Alpha: 1
+              Show Axes: false
+              Show Trail: false
+              Value: true
+            plate_middle_link:
+              Alpha: 1
+              Show Axes: false
+              Show Trail: false
+              Value: true
+            plate_top_link:
+              Alpha: 1
+              Show Axes: false
+              Show Trail: false
+              Value: true
+            pole_bottom_0_link:
+              Alpha: 1
+              Show Axes: false
+              Show Trail: false
+              Value: true
+            pole_bottom_1_link:
+              Alpha: 1
+              Show Axes: false
+              Show Trail: false
+              Value: true
+            pole_bottom_2_link:
+              Alpha: 1
+              Show Axes: false
+              Show Trail: false
+              Value: true
+            pole_bottom_3_link:
+              Alpha: 1
+              Show Axes: false
+              Show Trail: false
+              Value: true
+            pole_bottom_4_link:
+              Alpha: 1
+              Show Axes: false
+              Show Trail: false
+              Value: true
+            pole_bottom_5_link:
+              Alpha: 1
+              Show Axes: false
+              Show Trail: false
+              Value: true
+            pole_middle_0_link:
+              Alpha: 1
+              Show Axes: false
+              Show Trail: false
+              Value: true
+            pole_middle_1_link:
+              Alpha: 1
+              Show Axes: false
+              Show Trail: false
+              Value: true
+            pole_middle_2_link:
+              Alpha: 1
+              Show Axes: false
+              Show Trail: false
+              Value: true
+            pole_middle_3_link:
+              Alpha: 1
+              Show Axes: false
+              Show Trail: false
+              Value: true
+            pole_top_0_link:
+              Alpha: 1
+              Show Axes: false
+              Show Trail: false
+              Value: true
+            pole_top_1_link:
+              Alpha: 1
+              Show Axes: false
+              Show Trail: false
+              Value: true
+            pole_top_2_link:
+              Alpha: 1
+              Show Axes: false
+              Show Trail: false
+              Value: true
+            pole_top_3_link:
               Alpha: 1
               Show Axes: false
               Show Trail: false
@@ -315,7 +557,7 @@ Visualization Manager:
           Value: true
         - Alpha: 0.699999988079071
           Class: rviz_default_plugins/Map
-          Color Scheme: map
+          Color Scheme: costmap
           Draw Behind: false
           Enabled: true
           Name: Local Costmap
@@ -468,6 +710,91 @@ Visualization Manager:
               Show Axes: false
               Show Trail: false
               Value: true
+            plate_bottom_link:
+              Alpha: 1
+              Show Axes: false
+              Show Trail: false
+              Value: true
+            plate_middle_link:
+              Alpha: 1
+              Show Axes: false
+              Show Trail: false
+              Value: true
+            plate_top_link:
+              Alpha: 1
+              Show Axes: false
+              Show Trail: false
+              Value: true
+            pole_bottom_0_link:
+              Alpha: 1
+              Show Axes: false
+              Show Trail: false
+              Value: true
+            pole_bottom_1_link:
+              Alpha: 1
+              Show Axes: false
+              Show Trail: false
+              Value: true
+            pole_bottom_2_link:
+              Alpha: 1
+              Show Axes: false
+              Show Trail: false
+              Value: true
+            pole_bottom_3_link:
+              Alpha: 1
+              Show Axes: false
+              Show Trail: false
+              Value: true
+            pole_bottom_4_link:
+              Alpha: 1
+              Show Axes: false
+              Show Trail: false
+              Value: true
+            pole_bottom_5_link:
+              Alpha: 1
+              Show Axes: false
+              Show Trail: false
+              Value: true
+            pole_middle_0_link:
+              Alpha: 1
+              Show Axes: false
+              Show Trail: false
+              Value: true
+            pole_middle_1_link:
+              Alpha: 1
+              Show Axes: false
+              Show Trail: false
+              Value: true
+            pole_middle_2_link:
+              Alpha: 1
+              Show Axes: false
+              Show Trail: false
+              Value: true
+            pole_middle_3_link:
+              Alpha: 1
+              Show Axes: false
+              Show Trail: false
+              Value: true
+            pole_top_0_link:
+              Alpha: 1
+              Show Axes: false
+              Show Trail: false
+              Value: true
+            pole_top_1_link:
+              Alpha: 1
+              Show Axes: false
+              Show Trail: false
+              Value: true
+            pole_top_2_link:
+              Alpha: 1
+              Show Axes: false
+              Show Trail: false
+              Value: true
+            pole_top_3_link:
+              Alpha: 1
+              Show Axes: false
+              Show Trail: false
+              Value: true
             wheel_left_link:
               Alpha: 1
               Show Axes: false
@@ -583,25 +910,25 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz_default_plugins/Orbit
-      Distance: 7.1766676902771
+      Distance: 10.351400375366211
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
         Stereo Focal Distance: 1
         Swap Stereo Eyes: false
         Value: false
       Focal Point:
-        X: -0.25722914934158325
-        Y: -0.12261773645877838
-        Z: -0.27584075927734375
+        X: -0.8836371898651123
+        Y: 1.590873122215271
+        Z: 0.7746120095252991
       Focal Shape Fixed Size: true
       Focal Shape Size: 0.05000000074505806
       Invert Z Axis: false
       Name: Current View
       Near Clip Distance: 0.009999999776482582
-      Pitch: 1.0253978967666626
+      Pitch: 0.8553979992866516
       Target Frame: <Fixed Frame>
       Value: Orbit (rviz)
-      Yaw: 5.868584156036377
+      Yaw: 0.40039944648742676
     Saved: ~
 Window Geometry:
   Displays:
@@ -609,7 +936,7 @@ Window Geometry:
   Height: 851
   Hide Left Dock: false
   Hide Right Dock: false
-  QMainWindow State: 000000ff00000000fd000000040000000000000156000002b4fc0200000007fb0000001200530065006c0065006300740069006f006e00000001e10000009b0000005d00fffffffb000000120056006900650077007300200054006f006f02000001df000002110000018500000122fb000000200054006f006f006c002000500072006f0070006500720074006900650073003203000002880000011d000002210000017afb000000100044006900730070006c006100790073010000003e000002b4000000cb00fffffffb0000002000730065006c0065006300740069006f006e00200062007500660066006500720200000138000000aa0000023a00000294fb00000014005700690064006500530074006500720065006f02000000e6000000d2000003ee0000030bfb0000000c004b0069006e0065006300740200000186000001060000030c00000261000000010000010f000002b4fc0200000003fb0000001e0054006f006f006c002000500072006f0070006500720074006900650073010000003e000001890000005d00fffffffb0000000a0056006900650077007301000001cd00000125000000a500fffffffb0000001200530065006c0065006300740069006f006e010000025a000000b200000000000000000000000200000640000000a9fc0100000002fb0000001e0054006f006f006c002000500072006f0070006500720074006900650073030000017300000252000001b0000000a7fb0000000a00560069006500770073030000004e00000080000002e10000019700000003000006400000003efc0100000002fb0000000800540069006d00650100000000000006400000027900fffffffb0000000800540069006d00650100000000000004500000000000000000000003cf000002b400000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
+  QMainWindow State: 000000ff00000000fd000000040000000000000156000002b4fc0200000007fb0000001200530065006c0065006300740069006f006e00000001e10000009b0000005d00fffffffb000000120056006900650077007300200054006f006f02000001df000002110000018500000122fb000000200054006f006f006c002000500072006f0070006500720074006900650073003203000002880000011d000002210000017afb000000100044006900730070006c006100790073010000003e000002b4000000cb00fffffffb0000002000730065006c0065006300740069006f006e00200062007500660066006500720200000138000000aa0000023a00000294fb00000014005700690064006500530074006500720065006f02000000e6000000d2000003ee0000030bfb0000000c004b0069006e0065006300740200000186000001060000030c00000261000000010000010f000002b4fc0200000003fb0000001e0054006f006f006c002000500072006f0070006500720074006900650073010000003e000001e20000005d00fffffffb0000000a005600690065007700730100000226000000cc000000a500fffffffb0000001200530065006c0065006300740069006f006e010000025a000000b200000000000000000000000200000640000000a9fc0100000002fb0000001e0054006f006f006c002000500072006f0070006500720074006900650073030000017300000252000001b0000000a7fb0000000a00560069006500770073030000004e00000080000002e10000019700000003000006400000003efc0100000002fb0000000800540069006d00650100000000000006400000027900fffffffb0000000800540069006d00650100000000000004500000000000000000000003cf000002b400000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
   Selection:
     collapsed: false
   Time:
