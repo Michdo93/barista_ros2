@@ -42,7 +42,7 @@ barista_2/amcl:
     set_initial_pose: true
     initial_pose:
      x: -3.0
-     y: -3.0
+     y: 3.0
      z: 0.0
      a: -0.085
 
