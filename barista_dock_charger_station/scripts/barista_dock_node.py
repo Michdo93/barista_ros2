@@ -258,7 +258,7 @@ class DockDetector(Node):
                     # Get linear velocity
                     # xvel = self.linear_controller.update(self.odom_pose.pose.position.x)
                     print(math.degrees(control_variable), -w)
-                    perform_control = (self.front_range > 0.12) or (math.degrees(control_variable) > setpoint+th_setpoint) or (math.degrees(control_variable) < setpoint - th_setpoint)
+                    perform_control = (self.front_range > 0.2) or (math.degrees(control_variable) > setpoint+th_setpoint) or (math.degrees(control_variable) < setpoint - th_setpoint)
                     # Move according to the controller
                     self.rotate(direction=None, w=-w, x=0.1)
                     
@@ -340,7 +340,7 @@ class DockDetector(Node):
     def process_scan(self): 
         np_ranges = np.array(self.ranges)          
         abs_np_reading_jumps = np.abs(np.diff(np_ranges))   # absolute values of the reading jumps of each consecutive value
-        condition = abs_np_reading_jumps > 0.20             # if reading jump is more than 17 cm, it passes the condition
+        condition = abs_np_reading_jumps > 0.17             # if reading jump is more than 17 cm, it passes the condition
         self.big_reading_jumps = np.where(condition)[0]          # extracts index of reading jumps that pass the condition 
         
         self.continuous_readings = [np_ranges[:self.big_reading_jumps[0]]] # creates array of first readings section until first big reading jump   
@@ -444,7 +444,7 @@ def main(args=None, parser_args=None):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Dock node')
-    parser.add_argument('-robot_name', help='Robot name', default='barista_2')
+    parser.add_argument('-robot_name', help='Robot name', default='barista_1')
     parser.add_argument('-fov', type=float, help='Laser field of vision', default=360)
     parser.add_argument('-a_P', type=float, help='angular controller proportional term', default=0.9)
     parser.add_argument('-a_D', type=float, help='angular controller derivative term', default=0.05)
