@@ -1,0 +1,9 @@
+<launch>
+
+    <arg name="barista_name" default="barista_X"/>
+
+    <node pkg="barista_dock_charger_station" exec="barista_dock_node.py" name="$(var barista_name)_charge_server">
+        <param name="barista_name" value="$(var barista_name)"/>
+    </node>
+
+</launch>
