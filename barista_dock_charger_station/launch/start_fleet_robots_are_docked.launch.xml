@@ -1,7 +1,7 @@
 <launch>
 
-    <arg name="fleet_name" default="fleet_X"/>
-    <arg name="fleet_robots_number" default="1"/>
+    <arg name="fleet_name" default="barista"/>
+    <arg name="fleet_robots_number" default="2"/>
 
 
     <node pkg="barista_dock_charger_station" exec="start_fleet_robots_are_docked.py" name="$(var fleet_name)_fleet_robots_are_docked_node">

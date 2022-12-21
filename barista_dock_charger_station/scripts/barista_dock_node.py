@@ -9,17 +9,19 @@ from turtle import forward
 from rclpy.node import Node
 from statistics import mean
 from time import sleep, time
+from std_msgs.msg import String
 from math import degrees, radians
 from nav_msgs.msg import Odometry
 from geometry_msgs.msg import Twist
-from sensor_msgs.msg import LaserScan, BatteryState
 from geometry_msgs.msg import PoseWithCovariance
 from geometry_msgs.msg import TwistWithCovariance
 from rclpy.executors import MultiThreadedExecutor
+from sensor_msgs.msg import LaserScan, BatteryState
 from rclpy.qos import ReliabilityPolicy, QoSProfile
 from rclpy.callback_groups import ReentrantCallbackGroup
-from barista_dock_charger_station.srv import DockChargerStation
 from barista_dock_charger_station.msg import FleetDockStatus
+from barista_dock_charger_station.srv import DockChargerStation
+from rclpy.qos import ReliabilityPolicy, DurabilityPolicy, QoSProfile
 
 
 class Controller:
@@ -48,11 +50,23 @@ class Controller:
 
 class DockDetector(Node):
 
-    def __init__(self, fov, robot_name, a_P, a_D, l_P, l_D):
+    def __init__(self):
+        
+        
+
         super().__init__('dock_detector')
         
+        # declare parameters
+        self.declare_parameter('robot_name', "barista_X")
+
+        self.declare_parameter('a_P', 0.9)
+        self.declare_parameter('a_D', 0.05)
+        self.declare_parameter('l_P', 0.9)
+        self.declare_parameter('l_D', 0.9)
+        self.declare_parameter('foview', 360.0)
+        self.getting_params()
+
         # define variables
-        self.fov = fov
         self.ranges = []
         self.dock_width = 0.30 # dock width in meters
         self.dock_width_th = 0.03 # detected dock width tolerance in meters
@@ -62,18 +76,15 @@ class DockDetector(Node):
         self.lidar_readings_length = None
         self.obstacle = []
         self.mean_dock_ranges = None
-        self.angular_controller = Controller(P=a_P, D=a_D) # setpoint 90 degrees
-        self.linear_controller = Controller(P=l_P, D=l_D)
+        self.angular_controller = Controller(P=self.a_P, D=self.a_D) # setpoint 90 degrees
+        self.linear_controller = Controller(P=self.l_P, D=self.l_D)
         
         # Converts the index number to corresponding angle
         self.index2angle = lambda r: r/(self.lidar_readings_length/self.fov)
         self.index2angle_rad = lambda range_list: [math.radians(self.index2angle(r)) for r in range_list]
         
         
-        # declare parameters
-        self.robot_name = robot_name
-        self.declare_parameter('robot_name', robot_name)
-                
+        print(self.robot_name)
         
         # create callback group so they don't get blocked
         self.group1 = ReentrantCallbackGroup()
@@ -89,7 +100,7 @@ class DockDetector(Node):
         # lidar subscriber, with callback part of group1
         self.laser_subscription = self.create_subscription(
             LaserScan,
-            '{}/scan'.format(robot_name),
+            '{}/scan'.format(self.robot_name),
             self.scan_callback,
             QoSProfile(
                 depth=1, reliability=ReliabilityPolicy.BEST_EFFORT
@@ -100,7 +111,7 @@ class DockDetector(Node):
         
         self.odom_subscription = self.create_subscription(
             Odometry,
-            '{}/odom'.format(robot_name),
+            '{}/odom'.format(self.robot_name),
             self.odom_callback,
             QoSProfile(
                 depth=1, reliability=ReliabilityPolicy.BEST_EFFORT
@@ -108,26 +119,131 @@ class DockDetector(Node):
             callback_group=self.group1
         )
         self.odom_subscription  # prevent unused variable warning
-        
-        self.battery_subscription = self.create_subscription(
-            BatteryState,
-            '{}/battery_state'.format(robot_name),
-            self.battery_state_callback,
-            QoSProfile(
-                depth=1, reliability=ReliabilityPolicy.BEST_EFFORT
-            ),
-            callback_group=self.group1
-        )
+
         
         # velocity publisher
-        self.publisher = self.create_publisher(Twist, '{}/cmd_vel'.format(robot_name), 10)
+        self.publisher = self.create_publisher(Twist, '{}/cmd_vel'.format(self.robot_name), 10)
         
-        self.docked_publisher_ = self.create_publisher(FleetDockStatus, '{}/docked_status'.format(robot_name), 10)
-        
+
         # velocity command
         self.cmd = Twist()
+
         
+        # We start the publisher to talk with the battery simulated node
+        # The dock can be in two modes: Someone is docked, or noeone is docked
+        # If they are docked, they can be: charging or full
+        # Options: DOCKED_CHARGING, DOCKED_FULL, DISCONECTED
+        self.dock_state = "DISCONECTED"
+
+        self.update_battery_charge_state_topic_name = self.robot_name + \
+            "/update_battery_charge_state"
+        self.update_battery_charge_state_publisher_ = self.create_publisher(
+            String, self.update_battery_charge_state_topic_name, 1)
+
+        # Now we start the subscriber of the battery system top monitor it
+        self.battery_state_topic_name = self.robot_name + "/battery_state"
+
+        self.subscriber = self.create_subscription(
+            BatteryState,
+            self.battery_state_topic_name,
+            self.battery_state_callback,
+            QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.VOLATILE),
+            callback_group=self.group1
+        )
+
+        # We create the docked status publisher
+        self.docked_status_topic_name = self.robot_name + "/docked_status"
+        qos_profile_publisher = QoSProfile(depth=1)
+        # We make it QoSDurabilityPolicy.TRANSIENT_LOCAL so that it stays there for ever until changed
+        qos_profile_publisher.durability = DurabilityPolicy.TRANSIENT_LOCAL
+
+        self.docked_publisher_ = self.create_publisher(
+            String, self.docked_status_topic_name, qos_profile=qos_profile_publisher)
+        # We initialise it to false
+        dock_msgs = String()
+        dock_msgs.data = self.robot_name+"-"+"UNDOCKED"
+        self.docked_publisher_.publish(dock_msgs)
+
+    def getting_params(self):
+
+        self.robot_name = self.get_parameter(
+            'robot_name').get_parameter_value().string_value
+
+
+        self.a_P = self.get_parameter(
+            'a_P').get_parameter_value().double_value
+
+        self.a_D = self.get_parameter(
+            'a_D').get_parameter_value().double_value
+
+        self.l_P = self.get_parameter(
+            'l_P').get_parameter_value().double_value
+
+        self.l_D = self.get_parameter(
+            'l_D').get_parameter_value().double_value
+
+        self.fov = self.get_parameter(
+            'foview').get_parameter_value().double_value
+
+
+        self.get_logger().info("## Dock Charger Manager for robot_name ==="+str(self.robot_name))
+        self.get_logger().info("## Field of View (FOV) of the robot's lidar ===" +
+                               str(self.fov ))
+
         
+    def battery_state_callback(self, msg):
+        """
+        # Power supply status constants
+        uint8 POWER_SUPPLY_STATUS_UNKNOWN = 0
+        uint8 POWER_SUPPLY_STATUS_CHARGING = 1
+        uint8 POWER_SUPPLY_STATUS_DISCHARGING = 2
+        uint8 POWER_SUPPLY_STATUS_NOT_CHARGING = 3
+        uint8 POWER_SUPPLY_STATUS_FULL = 4
+
+        """
+        if self.dock_state != "DISCONECTED":
+            self.percentage = msg.percentage
+            self.power_supply_status = msg.power_supply_status
+            self.get_logger().info("Monitoring Battery percentage of Robot " +
+                                   self.robot_name+"==>"+str(self.percentage))
+
+            if self.power_supply_status == 1:
+                self.dock_state = "DOCKED_CHARGING"
+            elif self.power_supply_status == 4:
+                self.dock_state = "DOCKED_FULL"
+
+            self.get_logger().info("Charging Station Robot = " +
+                                   self.robot_name+" state="+str(self.dock_state))
+
+        else:
+            pass
+
+    def set_battery_state(self, new_state):
+        """
+        Allowed states are:
+            "DISCHARGING"
+            "CHARGING"
+            "FAST_CHARGING"
+            "FAST_DISCHARGING"
+            "DISCHARGING"
+            "LOW_BATTERY_SET"
+
+        """
+        allowed_states_array = ["DISCHARGING",
+                                "CHARGING",
+                                "FAST_CHARGING",
+                                "FAST_DISCHARGING",
+                                "DISCHARGING",
+                                "LOW_BATTERY_SET"]
+
+        if new_state not in allowed_states_array:
+            self.get_logger().error("New batter state NOt supported="+str(new_state))
+        else:
+            bat_state_msg = String()
+            bat_state_msg.data = new_state
+
+            self.update_battery_charge_state_publisher_.publish(bat_state_msg)
+
     def server_callback(self, request, response):
         if request.dock_mode:
             angle_th = 2 # angle tolerance (in degrees)
@@ -140,7 +256,7 @@ class DockDetector(Node):
             while not robot_oriented:
                 self.process_scan()
                 if len(self.obstacle):
-                    print("1: dock center angle: ", self.dock_center_angle)
+                    # print("1: dock center angle: ", self.dock_center_angle)
                     if self.dock_center_angle > (front_lidar_angle + angle_th):
                         self.rotate("left", w=0.2)
                     elif self.dock_center_angle < (front_lidar_angle - angle_th):
@@ -148,12 +264,9 @@ class DockDetector(Node):
                     else:
                         self.stop_robot()
                         robot_oriented = True
-                        # centered = abs(self.alpha - self.beta) < 4 
                         centered = (abs(abs(self.dock_center_angle - self.dock_left_edge_angle) - abs(self.dock_center_angle - self.dock_right_edge_angle)) <= 10) & (self.alpha < 90) & (self.beta < 90)
-                        print("oriented, centered: {}".format(centered))
-                        # if not centered:
-                        #     response.success = True
-                        #     return response
+                        # print("oriented, centered: {}".format(centered))
+                   
                     
                 else:
                     self.rotate("left", w=0.2)
@@ -168,21 +281,21 @@ class DockDetector(Node):
                         theta = front_lidar_angle - self.dock_left_edge_angle 
                         if direction is None:
                             if theta + 1 < self.beta:
-                                print("ROTATIIIIING LEFT")
+                                # print("ROTATIIIIING LEFT")
                                 print(theta, self.beta)
                                 direction = "left"
                             elif theta - 1  > self.beta:
-                                print("ROTATIIIIIIING RIGHT")
+                                # print("ROTATIIIIIIING RIGHT")
                                 print(theta, self.beta)
                                 direction = "right"
 
                         print(theta, self.beta)
                         if (theta + 1 < self.beta) or (theta - 1  > self.beta):
                             self.rotate(direction, w=0.10)
-                            print("ROTATIIIIIIING   " + direction)
+                            # print("ROTATIIIIIIING   " + direction)
                         else:
                             self.stop_robot()
-                            print("ROBOT IS NOW PARALELL")
+                            # print("ROBOT IS NOW PARALELL")
                             parallel = True
                         
                     else:
@@ -196,12 +309,9 @@ class DockDetector(Node):
                     self.process_scan()
                     
                     if len(self.obstacle):
-                        # if self.dock_center_angle < 89 or self.dock_center_angle > 91:
                         print("omega: {}".format(math.degrees(self.omega)))
-                        # if (abs(math.degrees(self.omega) - 90) >= 2) or (abs(self.dock_center_angle-(90)) >= 2):
                         if (abs(math.degrees(self.omega) - 90) >= 2):
-                        # if abs(self.a - self.b) >= 0.03:
-                            print("centering to dock...")
+                            # print("centering to dock...")
                             if go_forward:
                                 self.forward()
                             else:
@@ -217,7 +327,7 @@ class DockDetector(Node):
                 
                 while not centered:
                     self.process_scan()
-                    print("2: dock center angle: ", self.dock_center_angle)
+                    # print("2: dock center angle: ", self.dock_center_angle)
                     centered = self.dock_center_angle > 179
                     if not centered:
                         self.rotate("right", w=0.2)
@@ -225,13 +335,13 @@ class DockDetector(Node):
                         self.rotate("left", w=0.2)
                     else:
                         self.stop_robot()
-                        print("CENTERED")
+                        # print("CENTERED")
                 
             else:
                 print("CENTERED")
                 
             
-            print("LAST PART")
+            # print("LAST PART")
             while not docked:
                 # self.process_scan()
                 
@@ -248,27 +358,20 @@ class DockDetector(Node):
                 # while (self.front_range > 0.16):
                 while perform_control:
                     self.process_scan()
-                    # theta = self.dock_left_edge_angle - front_lidar_angle
-                    # omega = math.radians( 180 - self.beta - theta ) # controller's input
                     control_variable = math.radians(self.dock_center_angle)
                     # CONTROLLER APPROACH
                     w = self.angular_controller.update(control_variable) # Get angular velocity
-                    # while abs(w) > 1:
-                    #     w /= 10.0
-                    # Get linear velocity
-                    # xvel = self.linear_controller.update(self.odom_pose.pose.position.x)
-                    print(math.degrees(control_variable), -w)
+                    # print(math.degrees(control_variable), -w)
                     perform_control = (self.front_range > 0.2) or (math.degrees(control_variable) > setpoint+th_setpoint) or (math.degrees(control_variable) < setpoint - th_setpoint)
                     # Move according to the controller
                     self.rotate(direction=None, w=-w, x=0.1)
                     
-                    # MANUAL APPROACH
-                    # self.forward()
-                    # if self.dock_center_angle > 181:
-                    #     self.rotate("left", w=0.3)
-                    # else:
-                    #     self.forward()
                 self.stop_robot()
+                dock_msgs = String()
+                dock_msgs.data = self.robot_name+"-"+"DOCKED"
+                self.docked_publisher_.publish(dock_msgs)
+                self.set_battery_state(new_state="FAST_CHARGING")
+                self.dock_state = "DOCKED_CHARGING"
                 docked = True
             print("DOCKED!")
                 
@@ -282,6 +385,12 @@ class DockDetector(Node):
             sleep(6)
             self.stop_robot()
             response.success = True
+            dock_msgs = String()
+            dock_msgs.data = self.robot_name+"-"+"UNDOCKED"
+            self.docked_publisher_.publish(dock_msgs)
+            self.set_battery_state(new_state="DISCHARGING")
+            self.dock_state = "DISCONECTED"
+            print("UNDOCKED!")
             return response
              
         
@@ -299,16 +408,6 @@ class DockDetector(Node):
     def odom_callback(self, msg):
         self.odom_pose = msg.pose
         self.odom_twist = msg.twist
-        
-    def battery_state_callback(self, msg):
-        power_supply_status = msg.power_supply_status
-        docked_msg = FleetDockStatus()
-        if (power_supply_status == 1) or (power_supply_status == 4):
-            docked_msg.fleet_dock_status_array = True
-            self.docked_publisher_.publish(docked_msg)
-        else:
-            docked_msg.fleet_dock_status_array = False
-            self.docked_publisher_.publish(docked_msg)
         
     def rotate(self, direction, w=0.5, x=0.0):
         if direction == "left":
@@ -393,7 +492,6 @@ class DockDetector(Node):
                             self.orientation_type = orientation_type
                             
                                 
-                            # print("mean ranges: ", np.nanmean(self.obstacle), len(self.obstacle), self.big_reading_jumps[i-1])
                             dock_right_edge_ix = self.big_reading_jumps[i-1]
                             dock_left_edge_ix = self.big_reading_jumps[i]
                             # dock_center_ix = dock_right_edge_ix + (dock_left_edge_ix - dock_right_edge_ix)/2
@@ -423,11 +521,11 @@ class DockDetector(Node):
             
        
 
-def main(args=None, parser_args=None):
+def main(args=None):
     rclpy.init(args=args)
     
     try:
-        dock_detector = DockDetector(parser_args.fov, parser_args.robot_name, parser_args.a_P, parser_args.a_D, parser_args.l_P, parser_args.l_D)   # class object
+        dock_detector = DockDetector()   # class object
         
         executor = MultiThreadedExecutor(num_threads=3)     # create multi-threaded executor with number of callback functions
         executor.add_node(dock_detector)                    # add the class object to the executor
@@ -443,14 +541,7 @@ def main(args=None, parser_args=None):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description='Dock node')
-    parser.add_argument('-robot_name', help='Robot name', default='barista_1')
-    parser.add_argument('-fov', type=float, help='Laser field of vision', default=360)
-    parser.add_argument('-a_P', type=float, help='angular controller proportional term', default=0.9)
-    parser.add_argument('-a_D', type=float, help='angular controller derivative term', default=0.05)
-    parser.add_argument('-l_P', type=float, help='linear controller proportional term', default=0.9)
-    parser.add_argument('-l_D', type=float, help='linear controller derivative term', default=0.05)
-    args = parser.parse_args()
-    main(args=None, parser_args=args)
+    
+    main()
 
 

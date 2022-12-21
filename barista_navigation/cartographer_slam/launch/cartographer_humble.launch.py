@@ -18,8 +18,8 @@ def generate_launch_description():
             parameters=[{'use_sim_time': True}],
             arguments=['-configuration_directory', cartographer_config_dir,
                        '-configuration_basename', configuration_basename],
-            remappings=[('/scan','/barista_1/scan'),
-                        ('/odom','/barista_1/odom')],
+            remappings=[('/scan','/barista_2/scan'),
+                        ('/odom','/barista_2/odom')],
         ),
             
 
@@ -30,7 +30,7 @@ def generate_launch_description():
             name='cartographer_occupancy_grid_node',
             parameters=[{'use_sim_time': True}],
             arguments=['-resolution', '0.05', '-publish_period_sec', '1.0'],
-            remappings=[('/scan','/barista_1/scan'),
-                        ('/odom','/barista_1/odom')],
+            remappings=[('/scan','/barista_2/scan'),
+                        ('/odom','/barista_2/odom')],
         ),
     ]) 

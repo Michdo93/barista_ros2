@@ -2,12 +2,8 @@
 <launch>
 
   
-  <include file="$(find-pkg-share barista_dock_charger_station)/launch/barista_charge_server.launch.xml">
-    <arg name="barista_name" value="barista_1"/>
-  </include>
-  <include file="$(find-pkg-share barista_dock_charger_station)/launch/barista_charge_server.launch.xml">
-    <arg name="barista_name" value="barista_2"/>
-  </include>
+  <include file="$(find-pkg-share barista_dock_charger_station)/launch/barista_1_charge_server.launch.xml"/>
+  <include file="$(find-pkg-share barista_dock_charger_station)/launch/barista_2_charge_server.launch.xml"/>
 
 
 </launch>
