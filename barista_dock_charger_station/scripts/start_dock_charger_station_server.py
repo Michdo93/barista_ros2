@@ -26,7 +26,7 @@ class Service(Node):
         self.declare_parameter('robot_name', "barista_GENERIC")
         self.declare_parameter('max_dock_distance_param', 0.5)
         self.declare_parameter('undock_distance_param', 0.3)
-        self.declare_parameter('dock_distance_param', 0.0)
+        self.declare_parameter('dock_distance_param', 0.3)
         self.getting_params()
 
         # create the service server object
@@ -311,6 +311,7 @@ class Service(Node):
         # We place it in front of it
         teleport_frame = result_info
         if get_pose_result:
+            print("UNDOCK")
             dock_pose = Pose()
             dock_pose.position.x = -1.0*undock_rear_distance
             result = self.teleport_robot(
@@ -318,6 +319,7 @@ class Service(Node):
             # Options: DOCKED_CHARGING, DOCKED_FULL, DISCONECTED
             self.set_battery_state(new_state="DISCHARGING")
             self.dock_state = "DISCONECTED"
+            print("UNDOCK DONE")
         else:
             self.get_logger().error(result_info)
             result = False
