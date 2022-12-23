@@ -41,11 +41,10 @@ barista_2/amcl:
     map_topic: "/map"
     set_initial_pose: true
     initial_pose:
-     x: -3.0
-     y: 3.0
+     x: 4.5
+     y: -1.2
      z: 0.0
-     a: -0.085
-
+     yaw: 1.57
 barista_2/amcl_map_client:
   ros__parameters:
     use_sim_time: True
