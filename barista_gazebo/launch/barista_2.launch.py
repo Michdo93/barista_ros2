@@ -13,13 +13,13 @@ from launch.actions import OpaqueFunction
 
 def gen_robot_info():
 
-    pose_2 = [12.0, -14.0, 0.0]
+    pose_2 = [17.8056, -13.4, 0.0]
 
     robot_name = "barista_2"
     x_pos = pose_2[0]
     y_pos = pose_2[1]
     robot = {'name': robot_name, 'x_pose': x_pos,
-                    'y_pose': y_pos, 'z_pose': 0.1, 'Y_pose': 0.0}
+             'y_pose': y_pos, 'z_pose': 0.1, 'Y_pose': 0.0}
 
     print("############### ROBOTS MULTI ARRAY="+str(robot))
 
@@ -38,13 +38,13 @@ def launch_setup(context, *args, **kwargs):
     ld = LaunchDescription()
 
     ld.add_action(IncludeLaunchDescription(
-            PythonLaunchDescriptionSource(os.path.join(
-                launch_file_dir, 'spawn.launch.py')),
-            launch_arguments={
-                'x_spawn': TextSubstitution(text=str(robot['x_pose'])),
-                'y_spawn': TextSubstitution(text=str(robot['y_pose'])),
-                'entity_name': robot['name']
-            }.items()))
+        PythonLaunchDescriptionSource(os.path.join(
+            launch_file_dir, 'spawn.launch.py')),
+        launch_arguments={
+            'x_spawn': TextSubstitution(text=str(robot['x_pose'])),
+            'y_spawn': TextSubstitution(text=str(robot['y_pose'])),
+            'entity_name': robot['name']
+        }.items()))
 
     return [ld]
 

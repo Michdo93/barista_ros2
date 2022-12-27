@@ -44,7 +44,7 @@ barista_1/amcl:
       x: 7.698263
       y: -9.749379
       z: 0.0
-      a: -0.0208304
+      a: 0.0
 
 barista_1/amcl_map_client:
   ros__parameters:
