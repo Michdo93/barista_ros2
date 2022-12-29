@@ -23,6 +23,8 @@ class Service(Node):
         # call the class constructor to initialize the node as service_stop
         super().__init__('dock_charger_station_node')
 
+        self.check_charging_stations_exist_flag = True
+
         self.declare_parameter('robot_name', "barista_GENERIC")
         self.declare_parameter('max_dock_distance_param', 0.5)
         self.declare_parameter('undock_distance_param', 0.3)
@@ -98,16 +100,16 @@ class Service(Node):
         if self.dock_state != "DISCONECTED":
             self.percentage = msg.percentage
             self.power_supply_status = msg.power_supply_status
-            self.get_logger().info("Monitoring Battery percentage of Robot " +
-                                   self.robot_name+"==>"+str(self.percentage))
+            self.get_logger().debug("Monitoring Battery percentage of Robot " +
+                                    self.robot_name+"==>"+str(self.percentage))
 
             if self.power_supply_status == 1:
                 self.dock_state = "DOCKED_CHARGING"
             elif self.power_supply_status == 4:
                 self.dock_state = "DOCKED_FULL"
 
-            self.get_logger().info("Charging Station Robot = " +
-                                   self.robot_name+" state="+str(self.dock_state))
+            self.get_logger().debug("Charging Station Robot = " +
+                                    self.robot_name+" state="+str(self.dock_state))
 
         else:
             pass
@@ -137,6 +139,14 @@ class Service(Node):
     def model_states_callback(self, msg):
         self.model_states = msg
         self.get_logger().debug('I receive: "%s"' % str(self.model_states))
+        self.check_charging_stations_exist()
+
+    def check_charging_stations_exist(self):
+        # We make sure that we always have charging stations
+        int_charging_stations_check = self.get_all_charging_station_data(
+            self.check_charging_stations_exist_flag)
+        assert not int_charging_stations_check == {}, "No Charging station, please add some"
+        self.check_charging_stations_exist_flag = False
 
     def calculate_distance_between_two_poses(self, pose_1, pose_2):
         p1 = pose_1.position
@@ -183,16 +193,21 @@ class Service(Node):
 
         return result_info, result, pose
 
-    def get_all_charging_station_data(self):
+    def get_all_charging_station_data(self, print_flag=True):
         """
         We get all the models poses  that have as name `charging_station_X`
         """
         names_array = self.model_states.name
+
         charging_station_dict = {}
         for i in range(len(names_array)):
-            if "charging_station_" in names_array[i]:
+            if "charging_station" in names_array[i]:
                 pose = self.model_states.pose[i]
                 charging_station_dict[names_array[i]] = pose
+
+        if print_flag:
+            self.get_logger().info("Charing Stations found models=" +
+                                   str(charging_station_dict))
 
         return charging_station_dict
 

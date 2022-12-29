@@ -6,7 +6,7 @@
     <arg name="robot_name" value="barista_2"/>
     <arg name="max_dock_distance_param" value="0.7"/>
     <arg name="undock_distance_param" value="0.4"/>
-    <arg name="dock_distance_param" value="0.5"/>
+    <arg name="dock_distance_param" value="0.1"/>
 
   </include>
 
