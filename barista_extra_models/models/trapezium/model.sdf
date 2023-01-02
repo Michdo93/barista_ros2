@@ -51,20 +51,20 @@
             </script>
           </material>
         </visual>
-        <!-- <collision name="side_1">
-          <pose>0.15 0.0207106781 0 0 0 -0.785398</pose>
+        <collision name="side_1">
+          <pose>0.075 -0.0256515 0 0 0 0.3490658503988659</pose>
           <geometry>
             <box>
-              <size>0.1 0.1 0.5</size>
+              <size>0.159626 0.01 0.5</size>
             </box>
           </geometry>
           <laser_retro>8000</laser_retro>
         </collision>
         <visual name="side_1">
-          <pose>0.15 0.0207106781 0 0 0 -0.785398</pose>
+          <pose>0.075 -0.0256515 0 0 0 0.3490658503988659</pose>
           <geometry>
             <box>
-              <size>0.1 0.1 0.5</size>
+              <size>0.159626 0.01 0.5</size>
             </box>
           </geometry>
           <material>
@@ -75,19 +75,19 @@
           </material>
         </visual>
         <collision name="side_2">
-          <pose>-0.15 0.0207106781 0 0 0 -0.785398</pose>
+          <pose>-0.075 -0.0256515 0 0 0 -0.3490658503988659</pose>
           <geometry>
             <box>
-              <size>0.1 0.1 0.5</size>
+              <size>0.159626 0.01 0.5</size>
             </box>
           </geometry>
           <laser_retro>8000</laser_retro>
         </collision>
         <visual name="side_2">
-          <pose>-0.15 0.0207106781 0 0 0 -0.785398</pose>
+          <pose>-0.075 -0.0256515 0 0 0 -0.3490658503988659</pose>
           <geometry>
             <box>
-              <size>0.1 0.1 0.5</size>
+              <size>0.159626 0.01 0.5</size>
             </box>
           </geometry>
           <material>
@@ -96,7 +96,7 @@
               <name>Gazebo/Black</name>
             </script>
           </material>
-        </visual> -->
+        </visual>
         <velocity_decay>
           <linear>0.000000</linear>
           <angular>0.000000</angular>

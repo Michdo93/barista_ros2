@@ -30,8 +30,7 @@ class MinimalSubscriber(Node):
         front_range = np_ranges[int(ranges_length/2)]
         right_range = np_ranges[int(ranges_length/4)]
         left_range = np_ranges[int(3*ranges_length/4)]
-        print("lidar readings: ", ranges_length)
-        print(front_range)
+        print(left_range)
 
 def main(args=None):
     rclpy.init(args=args)
