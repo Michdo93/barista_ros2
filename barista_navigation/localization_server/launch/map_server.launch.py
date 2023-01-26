@@ -6,7 +6,7 @@ from launch_ros.actions import Node
 
 def generate_launch_description():
     
-    map_file = os.path.join(get_package_share_directory('cartographer_slam'), 'config', 'starbots_complete_sim.yaml')
+    map_file = os.path.join(get_package_share_directory('cartographer_slam'), 'config', 'starbots_with_warehouse_edited.yaml')
 
     return LaunchDescription([
         Node(
