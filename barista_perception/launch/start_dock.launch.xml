@@ -1,0 +1,7 @@
+<launch>
+
+    <node pkg="barista_perception" exec="dock.py" name="barista_1_dock">
+
+    </node>
+
+</launch>

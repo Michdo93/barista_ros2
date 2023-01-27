@@ -1,0 +1,11 @@
+<launch>
+
+    <arg name="robot_name" default="robot_X"/>
+    
+
+    <node pkg="barista_perception" exec="laser_perception.py" name="$(var robot_name)_laser_perception">
+        <param name="robot_name" value="$(var robot_name)"/>
+        <param name="fov" value="$(var robot_name)"/>
+    </node>
+
+</launch>
