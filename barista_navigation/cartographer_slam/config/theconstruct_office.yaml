@@ -1,4 +1,4 @@
-image: /home/robot/theconstruct_office.pgm
+image: theconstruct_office.pgm
 resolution: 0.020000
 origin: [-50.000000, -50.000000, 0.000000]
 negate: 0

@@ -219,19 +219,14 @@ class DockDetector(Node):
             while not docked:                
                 perform_control = True
                 # Set angular controller setpoint
-                th_setpoint = 2
                 setpoint = 0
                 self.angular_controller.setPoint(setpoint)
                 
-                # while (self.front_range > 0.16):
                 while perform_control:
                     control_variable = self.right_dock - self.left_dock
                     # CONTROLLER APPROACH
                     w = self.angular_controller.update(control_variable) # Get angular velocity
-                    # print(math.degrees(control_variable), -w)
                     perform_control = (self.front_range > 0.2) 
-
-                    # Move according to the controller
                     self.rotate(direction=None, w=-w, x=0.1)
                     
                 self.stop_robot()
