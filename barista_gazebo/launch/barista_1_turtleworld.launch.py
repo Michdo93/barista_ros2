@@ -19,7 +19,7 @@ def gen_robot_info():
     x_pos = pose_1[0]
     y_pos = pose_1[1]
     robot = {'name': robot_name, 'x_pose': x_pos,
-                    'y_pose': y_pos, 'z_pose': 0.1, 'Y_pose': 0.0}
+             'y_pose': y_pos, 'z_pose': 0.1, 'Y_pose': 0.0}
 
     print("############### ROBOTS MULTI ARRAY="+str(robot))
 
@@ -38,13 +38,14 @@ def launch_setup(context, *args, **kwargs):
     ld = LaunchDescription()
 
     ld.add_action(IncludeLaunchDescription(
-            PythonLaunchDescriptionSource(os.path.join(
-                launch_file_dir, 'spawn.launch.py')),
-            launch_arguments={
-                'x_spawn': TextSubstitution(text=str(robot['x_pose'])),
-                'y_spawn': TextSubstitution(text=str(robot['y_pose'])),
-                'entity_name': robot['name']
-            }.items()))
+        PythonLaunchDescriptionSource(os.path.join(
+            launch_file_dir, 'spawn.launch.py')),
+        launch_arguments={
+            'x_spawn': TextSubstitution(text=str(robot['x_pose'])),
+            'y_spawn': TextSubstitution(text=str(robot['y_pose'])),
+            'yaw_spawn': TextSubstitution(text=str(robot['Y_pose'])),
+            'entity_name': robot['name']
+        }.items()))
 
     return [ld]
 

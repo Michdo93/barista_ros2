@@ -42,6 +42,7 @@ install(PROGRAMS
   scripts/start_fleet_robots_are_docked.py
   scripts/barista_dock_node.py
   scripts/barista_dock_node_v2.py
+  scripts/barista_dock_node_v3.py
   scripts/scan_orientation.py
 
   DESTINATION lib/${PROJECT_NAME}

@@ -40,11 +40,20 @@ barista_1/amcl:
     scan_topic: "scan"
     map_topic: "/map"
     set_initial_pose: true
+    # starbots_complete_sim.yaml
+    # initial_pose:
+    #  x: 8.0
+    #  y: -4.2
+    #  z: 0.0
+    #  yaw: 0.0
+    # theconstruct_office.yaml
     initial_pose:
-     x: 0.0
-     y: 0.0
+     x: 15.698
+     y: -5.804
      z: 0.0
-     a: -0.211
+     yaw: 1.547
+
+
 
 barista_1/amcl_map_client:
   ros__parameters:
