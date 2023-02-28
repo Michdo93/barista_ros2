@@ -145,9 +145,9 @@ class Aligner(Node):
                     control_variable = self.distance_1 - self.distance_2
                     vel_w = self.angular_controller.update(control_variable)
                     perform_control = (self.front_range > 0.25)
-                    self.rotate(direction=None, w=vel_w, x=0.1)
+                    self.rotate(direction=None, w=vel_w, x=0.2)
                 self.stop()
-                while self.right_range > np.min(self.ranges) + 0.02:
+                while self.right_range > np.nanmin(self.ranges) + 0.02:
                     self.rotate(direction="left", w=0.15)
                 self.stop()
                 perform_control = True
@@ -157,7 +157,7 @@ class Aligner(Node):
                     control_variable = self.distance_x - self.distance_y
                     vel_w = self.angular_controller.update(control_variable)
                     perform_control = (self.back_range > 0.8)
-                    self.rotate(direction=None, w=vel_w, x=-0.1)
+                    self.rotate(direction=None, w=vel_w, x=-0.2)
                 self.stop()
                 aligned = True
             print("Barista aligned")
