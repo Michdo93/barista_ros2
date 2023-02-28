@@ -45,7 +45,7 @@
 			<ray>
 				<scan>
 					<horizontal>
-					<samples>720</samples>
+					<samples>1000</samples>
 					<resolution>1.000000</resolution>
 					<min_angle>-3.1416</min_angle>
 					<max_angle>3.1416</max_angle>
