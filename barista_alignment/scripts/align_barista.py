@@ -1,17 +1,15 @@
 #! /usr/bin/env python3
 
-import math
-import time
 import rclpy
 import numpy as np
 from rclpy.node import Node
 from geometry_msgs.msg import Twist
 from rclpy.action import ActionServer
 from sensor_msgs.msg import LaserScan
-from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.executors import MultiThreadedExecutor
-from rclpy.qos import ReliabilityPolicy, DurabilityPolicy, QoSProfile
 from barista_alignment.action import AlignBarista
+from rclpy.callback_groups import ReentrantCallbackGroup
+from rclpy.qos import ReliabilityPolicy, DurabilityPolicy, QoSProfile
 
 class Controller:
     def __init__(self, P=0.0, D=0.0, set_point=0):
