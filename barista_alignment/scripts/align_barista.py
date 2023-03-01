@@ -6,11 +6,12 @@ import rclpy
 import numpy as np
 from rclpy.node import Node
 from geometry_msgs.msg import Twist
+from rclpy.action import ActionServer
 from sensor_msgs.msg import LaserScan
 from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.executors import MultiThreadedExecutor
 from rclpy.qos import ReliabilityPolicy, DurabilityPolicy, QoSProfile
-
+from barista_alignment.action import AlignBarista
 
 class Controller:
     def __init__(self, P=0.0, D=0.0, set_point=0):
@@ -38,7 +39,9 @@ class Controller:
 class Aligner(Node):
     def __init__(self):
         super().__init__('barista_aligner')
+
         self.callback_group = ReentrantCallbackGroup()
+
         self.ranges = []
         self.index_a = 415
         self.index_b = 85
@@ -50,7 +53,9 @@ class Aligner(Node):
         self.thresh = 0.02
         self.P = 0.9
         self.D = 0.05
+
         self.angular_controller = Controller(P=self.P, D=self.D)
+
         self.aligning = False
 
         self.scan_sub_ = self.create_subscription(LaserScan, 'barista_1/scan', self.scan_callback, QoSProfile(
@@ -58,7 +63,9 @@ class Aligner(Node):
                 callback_group=self.callback_group
         )
 
-        self.timer = self.create_timer(0.1, self.align, callback_group=self.callback_group)
+        self._action_server = ActionServer(self, AlignBarista, 'align_barista', self.align, callback_group=self.callback_group)
+
+        # self.timer = self.create_timer(0.1, self.align, callback_group=self.callback_group)
 
         self.vel_pub_ = self.create_publisher(Twist, 'barista_1/cmd_vel', 10, callback_group=self.callback_group)
         self.vel_cmd = Twist()
@@ -132,7 +139,7 @@ class Aligner(Node):
     #     else:
     #         pass        
 
-    def align(self):
+    def align(self, goal_handle):
         if not self.aligning:
             self.aligning = True
             aligned = False
@@ -161,7 +168,10 @@ class Aligner(Node):
                 self.stop()
                 aligned = True
             print("Barista aligned")
-         
+            goal_handle.succeed()
+            result = AlignBarista.Result()
+            result.complete = True
+            return result
         else:
             pass        
 
