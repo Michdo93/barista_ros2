@@ -1,16 +1,15 @@
 #! /usr/bin/env python3
 
-import math
-import time
 import rclpy
 import numpy as np
 from rclpy.node import Node
 from geometry_msgs.msg import Twist
+from rclpy.action import ActionServer
 from sensor_msgs.msg import LaserScan
-from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.executors import MultiThreadedExecutor
+from barista_alignment.action import AlignBarista
+from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.qos import ReliabilityPolicy, DurabilityPolicy, QoSProfile
-
 
 class Controller:
     def __init__(self, P=0.0, D=0.0, set_point=0):
@@ -38,7 +37,9 @@ class Controller:
 class Aligner(Node):
     def __init__(self):
         super().__init__('barista_aligner')
+
         self.callback_group = ReentrantCallbackGroup()
+
         self.ranges = []
         self.index_a = 415
         self.index_b = 85
@@ -50,7 +51,9 @@ class Aligner(Node):
         self.thresh = 0.02
         self.P = 0.9
         self.D = 0.05
+
         self.angular_controller = Controller(P=self.P, D=self.D)
+
         self.aligning = False
 
         self.scan_sub_ = self.create_subscription(LaserScan, 'barista_1/scan', self.scan_callback, QoSProfile(
@@ -58,7 +61,9 @@ class Aligner(Node):
                 callback_group=self.callback_group
         )
 
-        self.timer = self.create_timer(0.1, self.align, callback_group=self.callback_group)
+        self._action_server = ActionServer(self, AlignBarista, 'align_barista', self.align, callback_group=self.callback_group)
+
+        # self.timer = self.create_timer(0.1, self.align, callback_group=self.callback_group)
 
         self.vel_pub_ = self.create_publisher(Twist, 'barista_1/cmd_vel', 10, callback_group=self.callback_group)
         self.vel_cmd = Twist()
@@ -132,7 +137,7 @@ class Aligner(Node):
     #     else:
     #         pass        
 
-    def align(self):
+    def align(self, goal_handle):
         if not self.aligning:
             self.aligning = True
             aligned = False
@@ -144,11 +149,19 @@ class Aligner(Node):
                 while perform_control:
                     control_variable = self.distance_1 - self.distance_2
                     vel_w = self.angular_controller.update(control_variable)
+<<<<<<< HEAD
                     perform_control = (self.front_range > 0.2)
                     self.rotate(direction=None, w=vel_w, x=0.1)
                 self.stop()
                 while self.right_range > np.nanmin(self.ranges) + 0.02:
                     self.rotate(direction="left", w=0.4)
+=======
+                    perform_control = (self.front_range > 0.25)
+                    self.rotate(direction=None, w=vel_w, x=0.2)
+                self.stop()
+                while self.right_range > np.nanmin(self.ranges) + 0.02:
+                    self.rotate(direction="left", w=0.15)
+>>>>>>> c24f23d8a57c38c4984485ba8cbc1a1fe254ef2e
                 self.stop()
                 perform_control = True
                 setpoint = 0
@@ -156,12 +169,20 @@ class Aligner(Node):
                 while perform_control:
                     control_variable = self.distance_x - self.distance_y
                     vel_w = self.angular_controller.update(control_variable)
+<<<<<<< HEAD
                     perform_control = (self.back_range > 0.6)
                     self.rotate(direction=None, w=vel_w, x=-0.1)
+=======
+                    perform_control = (self.back_range > 0.8)
+                    self.rotate(direction=None, w=vel_w, x=-0.2)
+>>>>>>> c24f23d8a57c38c4984485ba8cbc1a1fe254ef2e
                 self.stop()
                 aligned = True
             print("Barista aligned")
-         
+            goal_handle.succeed()
+            result = AlignBarista.Result()
+            result.complete = True
+            return result
         else:
             pass        
 
