@@ -30,7 +30,7 @@ class MinimalSubscriber(Node):
         front_range = np_ranges[int(ranges_length/2)]
         right_range = np_ranges[int(ranges_length/4)]
         left_range = np_ranges[int(3*ranges_length/4)]
-        print(front_range)
+        print(ranges_length)
 
 def main(args=None):
     rclpy.init(args=args)
