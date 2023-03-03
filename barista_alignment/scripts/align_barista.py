@@ -51,6 +51,7 @@ class Aligner(Node):
         self.thresh = 0.02
         self.P = 0.9
         self.D = 0.05
+        self.front_range_ix = 500
 
         self.angular_controller = Controller(P=self.P, D=self.D)
 
@@ -74,15 +75,14 @@ class Aligner(Node):
         self.distance_a = self.ranges[self.index_a]
         self.distance_b = self.ranges[self.index_b]
         self.front_range = self.ranges[int(self.ranges_array_length/2)]
-        self.front_range_ix = int(self.ranges_array_length/2)
         self.front_range = self.ranges[self.front_range_ix]
         self.right_range_ix = int(self.ranges_array_length/4)
         self.right_range = self.ranges[self.right_range_ix]
         self.distance_x = self.ranges[self.index_x]
         self.distance_y = self.ranges[self.index_y]   
         self.back_range = self.ranges[0]
-        self.distance_1 = self.ranges[self.front_range_ix + 20]
-        self.distance_2 = self.ranges[self.front_range_ix - 20]
+        self.distance_1 = self.ranges[self.front_range_ix + 50]
+        self.distance_2 = self.ranges[self.front_range_ix - 50]
 
 
     def stop(self):
@@ -149,7 +149,7 @@ class Aligner(Node):
                 while perform_control:
                     control_variable = self.distance_1 - self.distance_2
                     vel_w = self.angular_controller.update(control_variable)
-                    perform_control = (self.front_range > 0.2)
+                    perform_control = (self.front_range > 0.3)
                     self.rotate(direction=None, w=vel_w, x=0.1)
                 self.stop()
                 while self.right_range > np.nanmin(self.ranges) + 0.02:
@@ -165,6 +165,7 @@ class Aligner(Node):
                     self.rotate(direction=None, w=vel_w, x=-0.1)
                 self.stop()
                 aligned = True
+                self.aligning = False
             print("Barista aligned")
             goal_handle.succeed()
             result = AlignBarista.Result()
