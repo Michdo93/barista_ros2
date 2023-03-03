@@ -1,6 +1,7 @@
 #! /usr/bin/env python3
 
 import rclpy
+import math
 import numpy as np
 from rclpy.node import Node
 from geometry_msgs.msg import Twist
@@ -41,10 +42,10 @@ class Aligner(Node):
         self.callback_group = ReentrantCallbackGroup()
 
         self.ranges = []
-        self.index_a = 415
-        self.index_b = 85
-        self.index_x = 275
-        self.index_y = 225
+        self.index_a = 520
+        self.index_b = 480
+        self.index_x = 350
+        self.index_y = 150
         self.desired_range_a = 0.85
         self.desired_range_b = 0.85
         self.desired_right_range = 0.45
@@ -52,6 +53,7 @@ class Aligner(Node):
         self.P = 0.9
         self.D = 0.05
         self.front_range_ix = 500
+        self.scan_offset = 0.103
 
         self.angular_controller = Controller(P=self.P, D=self.D)
 
@@ -72,14 +74,18 @@ class Aligner(Node):
     def scan_callback(self, msg):
         self.ranges = np.array(msg.ranges)
         self.ranges_array_length = len(self.ranges)
-        self.distance_a = self.ranges[self.index_a]
-        self.distance_b = self.ranges[self.index_b]
+        self.distance_a = self.ranges[515:self.index_a]
+        self.distance_b = self.ranges[self.index_b:485]
         self.front_range = self.ranges[int(self.ranges_array_length/2)]
         self.front_range = self.ranges[self.front_range_ix]
+        self.front_vision = self.ranges[450:550]
         self.right_range_ix = int(self.ranges_array_length/4)
         self.right_range = self.ranges[self.right_range_ix]
-        self.distance_x = self.ranges[self.index_x]
-        self.distance_y = self.ranges[self.index_y]   
+        self.distance_x = self.ranges[345:self.index_x]
+        self.distance_y = self.ranges[self.index_y:155]   
+        # print(self.distance_x)
+        # print(self.distance_y)
+        # print(np.nanmin(self.distance_y))
         self.back_range = self.ranges[0]
         self.distance_1 = self.ranges[self.front_range_ix + 50]
         self.distance_2 = self.ranges[self.front_range_ix - 50]
@@ -102,41 +108,6 @@ class Aligner(Node):
             self.vel_cmd.linear.x = x
         self.vel_pub_.publish(self.vel_cmd)
 
-    # def align(self):
-    #     if not self.aligning:
-    #         self.aligning = True
-    #         aligned = False
-    #         while not aligned:
-    #             perform_control = True
-    #             setpoint = self.desired_range_a
-    #             self.angular_controller.setPoint(setpoint)
-
-    #             while perform_control:
-    #                 control_variable = self.distance_a
-    #                 vel_w = self.angular_controller.update(control_variable)
-    #                 perform_control = (self.right_range > self.desired_right_range)
-    #                 self.rotate(direction=None, w=vel_w, x=0.1)
-    #             self.stop()
-    #             while self.right_range > np.min(self.ranges) + 0.02:
-    #             # print(self.right_range)
-    #                 self.rotate(direction="left", w=0.15)
-    #             self.stop()
-    #             perform_control = True
-    #             setpoint = 0
-    #             self.angular_controller.setPoint(setpoint)
-    #             while perform_control:
-    #                 control_variable = self.distance_x - self.distance_y
-    #                 vel_w = self.angular_controller.update(control_variable)
-    #                 perform_control = (self.back_range > 0.4)
-    #                 self.rotate(direction=None, w=vel_w, x=-0.1)
-    #             self.stop()
-    #             aligned = True
-    #         print("Barista aligned")
-         
-            
-    #     else:
-    #         pass        
-
     def align(self, goal_handle):
         if not self.aligning:
             self.aligning = True
@@ -145,24 +116,24 @@ class Aligner(Node):
                 perform_control = True
                 setpoint = 0
                 self.angular_controller.setPoint(setpoint)
-
                 while perform_control:
-                    control_variable = self.distance_1 - self.distance_2
+                    front_vision_transformed = np.sqrt(np.square(self.scan_offset)+np.square(self.front_vision))
+                    control_variable = np.mean(self.distance_a[np.isfinite(self.distance_a)]) - np.mean(self.distance_b[np.isfinite(self.distance_b)])
                     vel_w = self.angular_controller.update(control_variable)
-                    perform_control = (self.front_range > 0.3)
-                    self.rotate(direction=None, w=vel_w, x=0.1)
+                    perform_control = np.nanmin(front_vision_transformed) > 0.45
+                    self.rotate(direction=None, w=vel_w, x=0.07)
                 self.stop()
-                while self.right_range > np.nanmin(self.ranges) + 0.02:
-                    self.rotate(direction="left", w=0.4)
+                while self.right_range > np.nanmin(self.ranges) + 0.005:
+                    self.rotate(direction="left", w=0.3)
                 self.stop()
                 perform_control = True
                 setpoint = 0
                 self.angular_controller.setPoint(setpoint)
                 while perform_control:
-                    control_variable = self.distance_x - self.distance_y
+                    control_variable = np.mean(self.distance_x[np.isfinite(self.distance_x)]) - np.mean(self.distance_y[np.isfinite(self.distance_y)])
                     vel_w = self.angular_controller.update(control_variable)
                     perform_control = (self.back_range > 0.6)
-                    self.rotate(direction=None, w=vel_w, x=-0.1)
+                    self.rotate(direction=None, w=vel_w, x=-0.07)
                 self.stop()
                 aligned = True
                 self.aligning = False
