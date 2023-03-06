@@ -48,7 +48,7 @@ class Aligner(Node):
         self.index_y = 150
         self.desired_range_a = 0.85
         self.desired_range_b = 0.85
-        self.desired_right_range = 0.45
+        self.desired_right_range = 0.40
         self.thresh = 0.02
         self.P = 0.9
         self.D = 0.05
@@ -76,9 +76,8 @@ class Aligner(Node):
         self.ranges_array_length = len(self.ranges)
         self.distance_a = self.ranges[515:self.index_a]
         self.distance_b = self.ranges[self.index_b:485]
-        self.front_range = self.ranges[int(self.ranges_array_length/2)]
         self.front_range = self.ranges[self.front_range_ix]
-        self.front_vision = self.ranges[450:550]
+        self.front_vision = self.ranges[400:600]
         self.right_range_ix = int(self.ranges_array_length/4)
         self.right_range = self.ranges[self.right_range_ix]
         self.distance_x = self.ranges[345:self.index_x]
@@ -111,35 +110,51 @@ class Aligner(Node):
     def align(self, goal_handle):
         if not self.aligning:
             self.aligning = True
+            feedback_msg = AlignBarista.Feedback()
+
             while self.aligning:
                 perform_control = True
                 setpoint = 0
                 self.angular_controller.setPoint(setpoint)
+                rate = self.create_rate(10)
+
                 while perform_control:
                     front_vision_transformed = np.sqrt(np.square(self.scan_offset)+np.square(self.front_vision))
+                    feedback_msg.front = float(np.nanmin(front_vision_transformed))
+                    goal_handle.publish_feedback(feedback_msg)
                     control_variable = np.mean(self.distance_a[np.isfinite(self.distance_a)]) - np.mean(self.distance_b[np.isfinite(self.distance_b)])
                     vel_w = self.angular_controller.update(control_variable)
-                    perform_control = np.nanmin(front_vision_transformed) > 0.45
-                    self.rotate(direction=None, w=vel_w, x=0.07)
+                    perform_control = np.nanmin(front_vision_transformed) > 0.40
+                    self.rotate(direction=None, w=vel_w, x=0.05)
+                    rate.sleep()
+
                 self.stop()
-                while self.right_range > np.nanmin(self.ranges) + 0.005:
+                while self.right_range > np.nanmin(self.ranges) + 0.002:
                     self.rotate(direction="left", w=0.3)
                 self.stop()
                 perform_control = True
                 setpoint = 0
                 self.angular_controller.setPoint(setpoint)
+
                 while perform_control:
-                    control_variable = np.mean(self.distance_x[np.isfinite(self.distance_x)]) - np.mean(self.distance_y[np.isfinite(self.distance_y)])
+                    feedback_msg.right = float(self.right_range)
+                    goal_handle.publish_feedback(feedback_msg)
+                    control_variable = np.mean(self.distance_x[np.isfinite(self.distance_x)]) - np.mean(self.distance_y[np.isfinite(self.distance_y)]) + self.desired_right_range - self.right_range
                     vel_w = self.angular_controller.update(control_variable)
                     perform_control = (self.back_range > 0.6)
-                    self.rotate(direction=None, w=vel_w, x=-0.07)
+                    self.rotate(direction=None, w=vel_w, x=-0.05)
+                    rate.sleep()
+
                 self.stop()
                 self.aligning = False
+
             print("Barista aligned")
             goal_handle.succeed()
             result = AlignBarista.Result()
             result.complete = True
-            return result     
+            return result    
+        else:
+            pass 
 
 def main(args=None):
     rclpy.init(args=args)

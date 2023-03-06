@@ -5,3 +5,5 @@ bool start
 bool complete
 ---
 # feedback
+float32 front
+float32 right
