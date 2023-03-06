@@ -111,8 +111,7 @@ class Aligner(Node):
     def align(self, goal_handle):
         if not self.aligning:
             self.aligning = True
-            aligned = False
-            while not aligned:
+            while self.aligning:
                 perform_control = True
                 setpoint = 0
                 self.angular_controller.setPoint(setpoint)
@@ -135,15 +134,12 @@ class Aligner(Node):
                     perform_control = (self.back_range > 0.6)
                     self.rotate(direction=None, w=vel_w, x=-0.07)
                 self.stop()
-                aligned = True
                 self.aligning = False
             print("Barista aligned")
             goal_handle.succeed()
             result = AlignBarista.Result()
             result.complete = True
-            return result
-        else:
-            pass        
+            return result     
 
 def main(args=None):
     rclpy.init(args=args)
