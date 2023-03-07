@@ -27,10 +27,10 @@ class MinimalSubscriber(Node):
         # Run this node and check the front, back left and right
         # this is for rplidar a1
         back_range = np_ranges[0]
-        front_range = np_ranges[int(ranges_length/2)]
+        front_range = np_ranges[500]
         right_range = np_ranges[int(ranges_length/4)]
         left_range = np_ranges[int(3*ranges_length/4)]
-        print(ranges_length)
+        print(front_range)
 
 def main(args=None):
     rclpy.init(args=args)

@@ -1,0 +1,14 @@
+<launch>
+
+  <arg name="robot_name" default="barista_1"/>  
+
+
+  <group>
+    <push-ros-namespace namespace="$(var robot_name)"/>
+    <node pkg="barista_alignment" exec="align_barista.py" name="align_server">
+        <param name="robot_name" value="$(var robot_name)"/>
+    </node>
+  </group>
+
+
+</launch>

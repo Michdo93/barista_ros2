@@ -39,7 +39,12 @@ class Aligner(Node):
     def __init__(self):
         super().__init__('barista_aligner')
 
+        # callback group for _sub and _action_server callbacks
         self.callback_group = ReentrantCallbackGroup()
+
+        # declare parameters
+        self.declare_parameter('robot_name', "barista_X")
+        self.get_parameters()
 
         self.ranges = []
         self.index_a = 520
@@ -59,17 +64,21 @@ class Aligner(Node):
 
         self.aligning = False
 
-        self.scan_sub_ = self.create_subscription(LaserScan, 'barista_1/scan', self.scan_callback, QoSProfile(
+        self.scan_sub_ = self.create_subscription(LaserScan, '{}/scan'.format(self.robot_name), self.scan_callback, QoSProfile(
                 depth=1, reliability=ReliabilityPolicy.BEST_EFFORT),
                 callback_group=self.callback_group
         )
 
-        self._action_server = ActionServer(self, AlignBarista, 'align_barista', self.align, callback_group=self.callback_group)
+        self.action_server_name = self.robot_name + '/align_barista'
+        self._action_server = ActionServer(self, AlignBarista, self.action_server_name, self.align, callback_group=self.callback_group)
 
-        # self.timer = self.create_timer(0.1, self.align, callback_group=self.callback_group)
-
-        self.vel_pub_ = self.create_publisher(Twist, 'barista_1/cmd_vel', 10, callback_group=self.callback_group)
+        self.vel_pub_ = self.create_publisher(Twist, '{}/cmd_vel'.format(self.robot_name), 10, callback_group=self.callback_group)
         self.vel_cmd = Twist()
+
+
+
+    def get_parameters(self):
+        self.robot_name = self.get_parameter('robot_name').get_parameter_value().string_value
 
     def scan_callback(self, msg):
         self.ranges = np.array(msg.ranges)
