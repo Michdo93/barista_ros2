@@ -48,10 +48,10 @@ barista_2/amcl:
     #  yaw: 1.57
     # theconstruct_office.yaml
     initial_pose:
-     x: 12.593
-     y: -8.466
+     x: 12.5
+     y: -8.5
      z: 0.0
-     yaw: 3.126
+     yaw: 3.1416
 
 barista_2/amcl_map_client:
   ros__parameters:
