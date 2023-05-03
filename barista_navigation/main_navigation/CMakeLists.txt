@@ -22,7 +22,7 @@ endif()
 
 
 install(
-  DIRECTORY launch rviz params
+  DIRECTORY launch rviz
   DESTINATION share/${PROJECT_NAME}
 )
 

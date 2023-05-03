@@ -1,6 +1,6 @@
 barista_2/amcl:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
     alpha1: 0.2
     alpha2: 0.2
     alpha3: 0.2
@@ -26,7 +26,7 @@ barista_2/amcl:
     recovery_alpha_fast: 0.0
     recovery_alpha_slow: 0.0
     resample_interval: 1
-    robot_model_type: "nav2_amcl::DifferentialMotionModel"
+    robot_model_type: "differential"
     save_pose_rate: 0.5
     sigma_hit: 0.2
     tf_broadcast: true
@@ -40,23 +40,28 @@ barista_2/amcl:
     scan_topic: "scan"
     map_topic: "/map"
     set_initial_pose: true
-    # starbots_complete_sim.yaml
-    # initial_pose:
-    #  x: 4.5
-    #  y: -1.2
+    # starbots_barista_real.yaml
+    #initial_pose:
+    # x: 4.611
+    # y: -0.820
+    # z: 0.0
+    # yaw: 1.571
+    # starbots_with_kitchen_edited.yaml
+    #initial_pose:
+    #  x: 4.609
+    #  y: -1.017
     #  z: 0.0
     #  yaw: 1.57
-    # theconstruct_office.yaml
+    # starbots_with_warehouse_edited.yaml
     initial_pose:
-     x: 12.5
-     y: -8.5
-     z: 0.0
-     yaw: 3.1416
+      x: 10.09
+      y: -6.01
+      yaw: 1.57
 
 barista_2/amcl_map_client:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
 
 barista_2/amcl_rclcpp_node:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
