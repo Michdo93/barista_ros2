@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<launch>
+	<arg name="namespace" default="barista_2"/>
+	<group>
+		<push-ros-namespace namespace="$(var namespace)"/>
+			<!--RPLIDAR-->
+			<include file="$(find-pkg-share rplidar_ros)/launch/rplidar_a3.launch.py">
+			</include>
+	</group>
+
+	<!-- Laser Filter -->
+	<include file="$(find-pkg-share laser_filters)/examples/footprint_filter_morty.launch.py">
+	</include>
+
+	<!-- Static Transform Publisher -->
+	<include file="$(find-pkg-share barista_description)/launch/lidar_static_transform.launch.py">
+	</include>
+</launch>
+
