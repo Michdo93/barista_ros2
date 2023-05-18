@@ -8,6 +8,7 @@ from std_msgs.msg import String
 from sensor_msgs.msg import BatteryState
 from rclpy.qos import QoSProfile
 from rclpy.qos import QoSDurabilityPolicy
+from irobot_create_msgs.msg import DockStatus
 
 from barista_dock_charger_station.msg import FleetDockStatus
 
@@ -21,25 +22,25 @@ class MultiDockStatus(Node):
 
 
         self.declare_parameter('fleet_name', "barista")
-        self.declare_parameter('fleet_robots_number', 3)
+        self.declare_parameter('fleet_robots_number', 1)
         self.getting_params()
 
         self.fleet_docked_status_array = [False] * self.fleet_robots_number
         # create the service server object
         for i in range(self.fleet_robots_number):
-            robot_name = self.fleet_name +"_"+str(i+1)
-            docked_status_topic_name = robot_name+"/docked_status"
+            self.robot_name = self.fleet_name +"_"+str(i+1)
+            docked_status_topic_name = self.robot_name+"/dock_status"
             
-            qos_profile_subscriber = QoSProfile(depth=1)
-            qos_profile_subscriber.durability = QoSDurabilityPolicy.TRANSIENT_LOCAL
+            qos_profile_subscriber = QoSProfile(reliability=ReliabilityPolicy.BEST_EFFORT, depth=1)
+            qos_profile_subscriber.durability = QoSDurabilityPolicy.VOLATILE
 
             # Your own common callback
-            self.get_logger().error("INIT Subscriber =="+str(docked_status_topic_name))
-            self.create_subscription(   String, 
+            # self.get_logger().info("INIT Subscriber =="+str(docked_status_topic_name))
+            self.create_subscription(   DockStatus, 
                                         docked_status_topic_name,
                                         self.dock_state_clb,
                                         qos_profile=qos_profile_subscriber)
-            self.get_logger().error("INIT Subscriber =="+str(docked_status_topic_name)+"....DONE")
+            # self.get_logger().info("INIT Subscriber =="+str(docked_status_topic_name)+"....DONE")
 
         
         # We cerate the docked status publisher of the fleet
@@ -54,20 +55,20 @@ class MultiDockStatus(Node):
         self.fleet_dock_msgs.fleet_dock_status_array = [False] * self.fleet_robots_number
         self.fleet_dock_msgs.fleet_names_array = []
         for i in range(self.fleet_robots_number):
-            robot_name = self.fleet_name +"_"+str(i+1)
-            self.fleet_dock_msgs.fleet_names_array.append(robot_name)
+            self.robot_name = self.fleet_name +"_"+str(i+1)
+            self.fleet_dock_msgs.fleet_names_array.append(self.robot_name)
 
         self.docked_publisher_.publish(self.fleet_dock_msgs)
 
     def dock_state_clb(self, msg):
 
-        robot_name = msg.data.split("-")[0]
-        robot_fleet_array_index = int(robot_name.split("_")[1]) - 1
-        robot_dock_status = msg.data.split("-")[1]
+        # self.get_logger().error("cuak")
+        robot_dock_status = msg.is_docked
+        robot_fleet_array_index = int(self.robot_name.split("_")[1]) - 1
+        self.fleet_dock_msgs.fleet_dock_status_array[robot_fleet_array_index] = robot_dock_status
+        self.fleet_dock_msgs.fleet_names_array[robot_fleet_array_index] = self.robot_name
 
-        self.fleet_dock_msgs.fleet_dock_status_array[robot_fleet_array_index] = (robot_dock_status == "DOCKED")
-
-        self.get_logger().error("New Message in_robot_name=="+str(msg.data)+", Republish ARRAY="+str(self.fleet_dock_msgs))
+        # self.get_logger().info(str(self.fleet_dock_msgs))
 
         self.docked_publisher_.publish(self.fleet_dock_msgs)
 
@@ -83,8 +84,8 @@ class MultiDockStatus(Node):
 
 
         
-        self.get_logger().info("## Dock Charger Manager for fleet_name ==="+str(self.fleet_name))
-        self.get_logger().info("## Dock Charger Manager fleet_robots_number ==="+str(self.fleet_robots_number))
+        # self.get_logger().info("## Dock Charger Manager for fleet_name ==="+str(self.fleet_name))
+        # self.get_logger().info("## Dock Charger Manager fleet_robots_number ==="+str(self.fleet_robots_number))
 
     
 

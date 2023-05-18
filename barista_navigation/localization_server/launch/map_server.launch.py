@@ -6,7 +6,7 @@ from launch_ros.actions import Node
 
 def generate_launch_description():
     
-    map_file = os.path.join(get_package_share_directory('localization_server'), 'config', 'theconstruct_office_v2.yaml')
+    map_file = os.path.join(get_package_share_directory('cartographer_slam'), 'config', 'starbots_new_edited.yaml')
 
     return LaunchDescription([
         Node(
@@ -23,7 +23,7 @@ def generate_launch_description():
         Node(
             package='nav2_lifecycle_manager',
             executable='lifecycle_manager',
-            name='lifecycle_manager_localization',
+            name='lifecycle_manager_map_server',
             output='screen',
             parameters=[{'use_sim_time': False},
                         {'autostart': True},
