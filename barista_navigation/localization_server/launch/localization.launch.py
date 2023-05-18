@@ -13,7 +13,7 @@ def generate_launch_description():
         'localization_server'), 'config', 'barista_2_amcl_config.yaml')
 
     map_file = os.path.join(get_package_share_directory(
-        'cartographer_slam'), 'config', 'theconstruct_office_v2.yaml')
+        'cartographer_slam'), 'config', 'starbots_with_warehouse_edited.yaml')
 
     return LaunchDescription([
         Node(
