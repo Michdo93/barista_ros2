@@ -53,7 +53,7 @@ class Aligner(Node):
         self.index_y = 150
         self.desired_range_a = 0.85
         self.desired_range_b = 0.85
-        self.desired_right_range = 0.40
+        self.desired_right_range = 0.45
         self.thresh = 0.02
         self.P = 0.9
         self.D = 0.05
@@ -133,7 +133,7 @@ class Aligner(Node):
                     goal_handle.publish_feedback(feedback_msg)
                     control_variable = np.mean(self.distance_a[np.isfinite(self.distance_a)]) - np.mean(self.distance_b[np.isfinite(self.distance_b)])
                     vel_w = self.angular_controller.update(control_variable)
-                    perform_control = np.nanmin(front_vision_transformed) > 0.40
+                    perform_control = np.nanmin(front_vision_transformed) > 0.42
                     self.rotate(direction=None, w=vel_w, x=0.05)
                     rate.sleep()
 
@@ -150,7 +150,7 @@ class Aligner(Node):
                     goal_handle.publish_feedback(feedback_msg)
                     control_variable = np.mean(self.distance_x[np.isfinite(self.distance_x)]) - np.mean(self.distance_y[np.isfinite(self.distance_y)]) + self.desired_right_range - self.right_range
                     vel_w = self.angular_controller.update(control_variable)
-                    perform_control = (self.back_range > 0.6)
+                    perform_control = (self.back_range > 0.58)
                     self.rotate(direction=None, w=vel_w, x=-0.05)
                     rate.sleep()
 
