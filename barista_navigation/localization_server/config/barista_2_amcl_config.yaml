@@ -47,11 +47,18 @@ barista_2/amcl:
     #  z: 0.0
     #  yaw: 1.57
     # theconstruct_office.yaml
+    # initial_pose:
+    #  x: 12.593
+    #  y: -8.466
+    #  z: 0.0
+    #  yaw: 3.126
+    # starbots_with_warehouse_edited.yaml
     initial_pose:
-     x: 12.5
-     y: -8.5
+     x: 10.35
+     y: -7.05
      z: 0.0
-     yaw: 3.1416
+     yaw: 1.57
+
 
 barista_2/amcl_map_client:
   ros__parameters:
