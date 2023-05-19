@@ -8,7 +8,7 @@ def generate_launch_description():
     
     turtlebot_5_config = os.path.join(get_package_share_directory('localization_server'), 'config', 'turtlebot_5_amcl_config.yaml')
 
-    map_file = os.path.join(get_package_share_directory('localization_server'), 'config', 'theconstruct_office.yaml')
+    map_file = os.path.join(get_package_share_directory('localization_server'), 'config', 'starbots_new_edited.yaml')
 
     return LaunchDescription([
         Node(
