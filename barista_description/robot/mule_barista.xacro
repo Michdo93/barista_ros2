@@ -24,6 +24,10 @@
     <xacro:barista_mod_mule  bottom_parent="base_link" top_parent="base_link"/>
   </xacro:if>
 
+  <xacro:if value="${'turtleE' in robot_name_prop}">
+    <xacro:barista_mod_turtle/>
+  </xacro:if>
+
   <xacro:barista_hokuyo  parent="base_link" x_hok="0.103007" y_hok="0.0" z_hok="0.17" robot_name="$(arg robot_name)"/>
   
 

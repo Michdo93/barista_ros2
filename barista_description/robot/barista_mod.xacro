@@ -140,4 +140,12 @@
     
   </xacro:macro>
 
+
+
+
+    <!-- TurtleE Related -->
+  <xacro:macro name="barista_mod_turtle" params="">
+    <!-- Its empty, its the barebones turtle-->    
+  </xacro:macro>
+
 </robot>
