@@ -8,19 +8,19 @@ def generate_launch_description():
     
     barista_1_config = os.path.join(get_package_share_directory('localization_server'), 'config', 'barista_1_amcl_config.yaml')
 
-    #map_file = os.path.join(get_package_share_directory('localization_server'), 'config', 'theconstruct_office.yaml')
+    #map_file = os.path.join(get_package_share_directory('localization_server'), 'config', 'starbots_with_warehouse_edited.yaml')
 
     return LaunchDescription([
-        #Node(
-        #    package='nav2_map_server',
-        #    executable='map_server',
-        #    name='map_server',
-        #    output='screen',
-        #    parameters=[{'use_sim_time': False}, 
-        #                {'topic_name':"map"},
-        #                {'frame_id':"map"},
-        #                {'yaml_filename':map_file}]
-        #),
+         #Node(
+         #    package='nav2_map_server',
+         #    executable='map_server',
+         #    name='map_server',
+         #    output='screen',
+         #    parameters=[{'use_sim_time': True}, 
+         #                {'topic_name':"map"},
+         #                {'frame_id':"map"},
+         #                {'yaml_filename':map_file}]
+         #),
             
         Node(
             namespace='barista_1',
@@ -36,9 +36,10 @@ def generate_launch_description():
             executable='lifecycle_manager',
             name='lifecycle_manager_localization',
             output='screen',
-            parameters=[{'use_sim_time': False},
+            parameters=[{'use_sim_time': True},
                         {'autostart': True},
                         {'bond_timeout':0.0},
                         {'node_names': ['barista_1/amcl']}]
+                        #{'node_names': ['map_server','barista_1/amcl']}]
         )
     ])

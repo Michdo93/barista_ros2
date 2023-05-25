@@ -1,4 +1,4 @@
-image: theconstruct_office.pgm
+image: /home/theconstruct/kobuki_ros2_ws/src/rmf_project_solutions/localization_server/config/theconstruct_office.pgm
 resolution: 0.020000
 origin: [-64.000000, -60.000000, 0.000000]
 negate: 0

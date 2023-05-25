@@ -20,9 +20,7 @@ def generate_launch_description():
             executable='controller_server',
             name='controller_server',
             output='screen',
-            parameters=[controller_yaml_barista_2]
-            remappings=[('/tf','/barista_2/tf'), ('/tf_static','/barista_2/tf_static')]
-            ),
+            parameters=[controller_yaml_barista_2]),
 
         Node(
             namespace='barista_2',
@@ -30,9 +28,7 @@ def generate_launch_description():
             executable='planner_server',
             name='planner_server',
             output='screen',
-            parameters=[planner_yaml_barista_2]
-            remappings=[('/tf','/barista_2/tf'), ('/tf_static','/barista_2/tf_static')]
-            ),
+            parameters=[planner_yaml_barista_2]),
             
         Node(
             namespace='barista_2',
@@ -40,9 +36,7 @@ def generate_launch_description():
             executable='recoveries_server',
             name='recoveries_server',
             parameters=[recovery_yaml_barista_2],
-            output='screen'
-            remappings=[('/tf','/barista_2/tf'), ('/tf_static','/barista_2/tf_static')]
-            ),
+            output='screen'),
 
         Node(
             namespace='barista_2',
@@ -50,9 +44,7 @@ def generate_launch_description():
             executable='bt_navigator',
             name='bt_navigator',
             output='screen',
-            parameters=[bt_navigator_yaml_barista_2]
-            remappings=[('/tf','/barista_2/tf'), ('/tf_static','/barista_2/tf_static')]
-            ),
+            parameters=[bt_navigator_yaml_barista_2]),
 
         Node(
             package='nav2_lifecycle_manager',
