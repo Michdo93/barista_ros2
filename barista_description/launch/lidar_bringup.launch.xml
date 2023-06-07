@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <launch>
-	<arg name="namespace" default="barista_2"/>
+	<arg name="namespace" default="barista_1"/>
 	<group>
 		<push-ros-namespace namespace="$(var namespace)"/>
 			<!--RPLIDAR-->
@@ -9,7 +9,7 @@
 	</group>
 
 	<!-- Laser Filter -->
-	<include file="$(find-pkg-share laser_filters)/examples/footprint_filter_morty.launch.py">
+	<include file="$(find-pkg-share barista_description)/launch/footprint_filter_barista_1.launch.py">
 	</include>
 
 	<!-- Static Transform Publisher -->

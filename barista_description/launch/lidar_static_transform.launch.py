@@ -7,6 +7,6 @@ def generate_launch_description():
             package="tf2_ros",
             executable="static_transform_publisher",
             output="screen" ,
-            arguments=["0.103", "0", "0.232", "0", "0", "0", "base_link", "barista_2/laser_sensor_link"]
+            arguments=["0.103", "0", "0.232", "0", "0", "0", "base_link", "barista_1/laser_sensor_link"]
         )
     ])
