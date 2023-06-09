@@ -1,0 +1,8 @@
+<?xml version='1.0' ?>
+<launch>
+
+  <include file="$(find-pkg-share barista_gazebo)/launch/barista_1_tutle_env_1.launch.py">
+    <arg name="number_of_robots" value="3"/>
+  </include>
+
+</launch>
