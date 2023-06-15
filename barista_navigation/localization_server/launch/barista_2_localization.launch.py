@@ -7,21 +7,10 @@ from launch_ros.actions import Node
 def generate_launch_description():
     
     barista_2_config = os.path.join(get_package_share_directory('localization_server'), 'config', 'barista_2_amcl_config.yaml')
-    map_file = os.path.join(get_package_share_directory('localization_server'), 'config', 'starbots_with_warehouse_edited.yaml')
 
     return LaunchDescription([
 
-        Node(
-            package='nav2_map_server',
-            executable='map_server',
-            name='map_server',
-            output='screen',
-            parameters=[{'use_sim_time': False}, 
-                        {'topic_name':"map"},
-                        {'frame_id':"map"},
-                        {'yaml_filename':map_file}]
-        ),
-            
+         
         Node(
             namespace='barista_2',
             package='nav2_amcl',
@@ -41,6 +30,6 @@ def generate_launch_description():
                         {'autostart': True},
                         {'bond_timeout':0.0},
                         #{'node_names': ['barista_2/amcl']}]
-                        {'node_names': ['map_server','barista_2/amcl']}]
+                        {'node_names': ['barista_2/amcl']}]
         )
     ])

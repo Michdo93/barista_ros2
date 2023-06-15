@@ -21,7 +21,6 @@ def generate_launch_description():
             name='controller_server',
             output='screen',
             parameters=[controller_yaml_barista_2]
-            remappings=[('/tf','/barista_2/tf'), ('/tf_static','/barista_2/tf_static')]
             ),
 
         Node(
@@ -31,17 +30,15 @@ def generate_launch_description():
             name='planner_server',
             output='screen',
             parameters=[planner_yaml_barista_2]
-            remappings=[('/tf','/barista_2/tf'), ('/tf_static','/barista_2/tf_static')]
             ),
             
         Node(
             namespace='barista_2',
-            package='nav2_recoveries',
-            executable='recoveries_server',
-            name='recoveries_server',
+            package='nav2_behaviors',
+            executable='behavior_server',
+            name='behavior_server',
             parameters=[recovery_yaml_barista_2],
             output='screen'
-            remappings=[('/tf','/barista_2/tf'), ('/tf_static','/barista_2/tf_static')]
             ),
 
         Node(
@@ -51,7 +48,6 @@ def generate_launch_description():
             name='bt_navigator',
             output='screen',
             parameters=[bt_navigator_yaml_barista_2]
-            remappings=[('/tf','/barista_2/tf'), ('/tf_static','/barista_2/tf_static')]
             ),
 
         Node(
@@ -64,7 +60,7 @@ def generate_launch_description():
                         {'node_names': [
                                         'barista_2/planner_server',
                                         'barista_2/controller_server',
-                                        'barista_2/recoveries_server',
+                                        'barista_2/behavior_server',
                                         'barista_2/bt_navigator'
                                         ]}])
     ])
