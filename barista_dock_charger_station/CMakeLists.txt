@@ -44,6 +44,8 @@ install(PROGRAMS
   scripts/barista_dock_node_v2.py
   scripts/barista_dock_node_v3.py
   scripts/scan_orientation.py
+  scripts/undock.py
+  scripts/dock.py
 
   DESTINATION lib/${PROJECT_NAME}
 )
