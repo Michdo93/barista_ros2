@@ -12,7 +12,7 @@ find_package(ament_cmake REQUIRED)
 # find_package(<dependency> REQUIRED)
 
 install(
-  DIRECTORY src launch rviz meshes worlds models robot
+  DIRECTORY src launch rviz meshes worlds models robot config
   DESTINATION share/${PROJECT_NAME}
 )
 

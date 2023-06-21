@@ -8,12 +8,12 @@
 			</include>
 	</group>
 
-	<!-- Laser Filter -->
-	<include file="$(find-pkg-share barista_description)/launch/footprint_filter_$(var namespace).launch.py">
-	</include>
 
 	<!-- Static Transform Publisher -->
-	<include file="$(find-pkg-share barista_description)/launch/lidar_static_transform.launch.py">
+	<include file="$(find-pkg-share barista_description)/launch/lidar_static_transform.launch.py"> 
 	</include>
+	<!-- Laser Filter -->
+	<!-- <include file="$(find-pkg-share barista_description)/launch/footprint_filter_barista_1.launch.py">
+	</include> -->
 </launch>
 
