@@ -66,9 +66,9 @@ def generate_launch_description():
     print("GAZEBO PLUGINS PATH=="+str(os.environ["GAZEBO_PLUGIN_PATH"]))
 
     # Gazebo launch
-    gazebo = IncludeLaunchDescription(
+    gzserver = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
-            os.path.join(pkg_gazebo_ros, 'launch', 'gazebo.launch.py'),
+            os.path.join(pkg_gazebo_ros, 'launch', 'gzserver.launch.py'),
         )
     )
 
@@ -82,5 +82,5 @@ def generate_launch_description():
             'verbose', default_value='true',
             description='Set "true" to increase messages written to the terminal.'
         ),
-        gazebo
+        gzserver
     ])
