@@ -20,7 +20,8 @@ setup(
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
-            'create3_cpu_monitor_exe = barista_analytics.create3_cpu_monitor:main'
+            'create3_cpu_monitor_exe = barista_analytics.create3_cpu_monitor:main',
+            'rpi_create3_action_bridge_exe = barista_analytics.rpi_create3_action_bridge:main'
         ],
     },
 )
