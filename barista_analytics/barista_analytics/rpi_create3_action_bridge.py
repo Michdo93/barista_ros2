@@ -12,12 +12,12 @@ class DockUndockActionServer(Node):
         self.dock_action_server = ActionServer(
             self,
             Dock,
-            ns + '/dock',
+            ns + '/dock_',
             self.execute_dock_callback)
         self.undock_action_server = ActionServer(
             self,
             Undock,
-            ns + '/undock',
+            ns + '/undock_',
             self.execute_undock_callback)
         self.dock_action_client = ActionClient(self, Dock, ns + '/dock')
         self.undock_action_client = ActionClient(self, Undock, ns + '/undock')
