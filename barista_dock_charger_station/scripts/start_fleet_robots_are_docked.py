@@ -10,6 +10,7 @@ from rclpy.qos import QoSProfile
 from rclpy.qos import QoSDurabilityPolicy
 from irobot_create_msgs.msg import DockStatus
 
+
 from barista_dock_charger_station.msg import FleetDockStatus
 
 class MultiDockStatus(Node):
@@ -38,7 +39,7 @@ class MultiDockStatus(Node):
             # self.get_logger().info("INIT Subscriber =="+str(docked_status_topic_name))
             self.create_subscription(   DockStatus, 
                                         docked_status_topic_name,
-                                        self.dock_state_clb,
+                                        lambda msg, robot_name=self.robot_name: self.dock_state_clb(msg, robot_name),
                                         qos_profile=qos_profile_subscriber)
             # self.get_logger().info("INIT Subscriber =="+str(docked_status_topic_name)+"....DONE")
 
@@ -60,13 +61,12 @@ class MultiDockStatus(Node):
 
         self.docked_publisher_.publish(self.fleet_dock_msgs)
 
-    def dock_state_clb(self, msg):
+    def dock_state_clb(self, msg, robot_name):
 
-        # self.get_logger().error("cuak")
         robot_dock_status = msg.is_docked
-        robot_fleet_array_index = int(self.robot_name.split("_")[1]) - 1
+        robot_fleet_array_index = int(robot_name.split("_")[1]) - 1
         self.fleet_dock_msgs.fleet_dock_status_array[robot_fleet_array_index] = robot_dock_status
-        self.fleet_dock_msgs.fleet_names_array[robot_fleet_array_index] = self.robot_name
+        self.fleet_dock_msgs.fleet_names_array[robot_fleet_array_index] = robot_name
 
         # self.get_logger().info(str(self.fleet_dock_msgs))
 
