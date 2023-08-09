@@ -6,7 +6,7 @@ from launch_ros.actions import Node
 
 def generate_launch_description():
     
-    map_file = os.path.join(get_package_share_directory('localization_server'), 'config', 'starbots_new_edited.yaml')
+    map_file = os.path.join(get_package_share_directory('localization_server'), 'config', 'starbots_new_edited_2.yaml')
 
     return LaunchDescription([
         Node(
