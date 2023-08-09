@@ -1,7 +1,7 @@
 barista_2/controller_server:
   ros__parameters:
     use_sim_time: False
-    controller_frequency: 20.0
+    controller_frequency: 25.0
     min_x_velocity_threshold: 0.001
     min_y_velocity_threshold: 0.5
     min_theta_velocity_threshold: 0.001
@@ -28,13 +28,13 @@ barista_2/controller_server:
       debug_trajectory_details: True
       min_vel_x: 0.0
       min_vel_y: 0.0
-      max_vel_x: 0.26
+      max_vel_x: 0.23
       max_vel_y: 0.0
       max_vel_theta: 1.0
       min_speed_xy: 0.0
-      max_speed_xy: 0.26
+      max_speed_xy: 0.23
       min_speed_theta: 0.0
-      acc_lim_x: 0.75
+      acc_lim_x: 0.5
       acc_lim_y: 0.0
       acc_lim_theta: 3.2
       decel_lim_x: -2.0
@@ -66,8 +66,8 @@ barista_2/controller_server:
 barista_2/local_costmap:
   local_costmap:
     ros__parameters:
-      update_frequency: 15.0
-      publish_frequency: 15.0
+      update_frequency: 25.0
+      publish_frequency: 25.0
       global_frame: barista_2/odom
       robot_base_frame: barista_2/base_link
       use_sim_time: False
@@ -75,7 +75,7 @@ barista_2/local_costmap:
       width: 3
       height: 3
       resolution: 0.05
-      robot_radius: 0.2
+      robot_radius: 0.25
       plugins: ["obstacle_layer", "inflation_layer"]
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
