@@ -3,7 +3,7 @@ barista_1/bt_navigator:
     use_sim_time: False
     global_frame: map
     robot_base_frame: barista_1/base_link
-    odom_topic: barista_1/odom
+    odom_topic: odom
     bt_loop_duration: 10
     default_server_timeout: 20
     default_nav_to_pose_bt_xml: "/home/theconstruct/ros2_ws/src/barista_ros2/barista_navigation/path_planner_server/config/barista_1_behavior.xml"

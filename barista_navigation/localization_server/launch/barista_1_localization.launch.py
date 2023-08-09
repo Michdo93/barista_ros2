@@ -34,7 +34,7 @@ def generate_launch_description():
         Node(
             package='nav2_lifecycle_manager',
             executable='lifecycle_manager',
-            name='lifecycle_manager_localization',
+            name='barista_1_lifecycle_manager_localization',
             output='screen',
             parameters=[{'use_sim_time': False},
                         {'autostart': True},

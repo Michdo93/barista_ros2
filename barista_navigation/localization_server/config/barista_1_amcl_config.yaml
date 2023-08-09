@@ -41,8 +41,8 @@ barista_1/amcl:
     map_topic: "/map"
     set_initial_pose: True
     initial_pose:
-     x: 10.35
-     y: -4.02
+     x: 10.55
+     y: -3.58
      yaw: 0.0
 
 barista_1/amcl_map_client:
