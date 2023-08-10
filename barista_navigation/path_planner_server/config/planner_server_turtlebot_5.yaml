@@ -1,6 +1,6 @@
 turtlebot_5/planner_server:
   ros__parameters:
-    expected_planner_frequency: 4.0
+    expected_planner_frequency: 5.0
     use_sim_time: False
     planner_plugins: ["GridBased"]
     GridBased:
@@ -20,6 +20,7 @@ turtlebot_5/global_costmap:
       use_sim_time: False
       # robot_radius: 0.2
       footprint: "[ [0.275, 0.275], [0.275, -0.275], [-0.275, -0.275], [-0.275, 0.275] ]"
+      inflation_radius: 0.35
       resolution: 0.05
       track_unknown_space: true
       plugins: ["static_layer", "obstacle_layer", "inflation_layer"]

@@ -1,6 +1,7 @@
 #! /usr/bin/env python3
 
 import rclpy
+import time
 # import the ROS2 python libraries
 from rclpy.node import Node
 from rclpy.qos import ReliabilityPolicy, QoSProfile
@@ -17,8 +18,6 @@ from std_msgs.msg import String
 
 from rclpy.callback_groups import MutuallyExclusiveCallbackGroup
 from rclpy.executors import MultiThreadedExecutor
-
-from std_msgs.msg import String
 
 #Action client related stuff
 from rclpy.action import ActionClient
@@ -45,7 +44,7 @@ class TableDeliveryService(Node):
         self.group_pc = MutuallyExclusiveCallbackGroup()
 
         # TableDeliveryService STATE
-        self.robot_state = "iddle"
+        self.robot_state = "idle"
 
         # Publish into the piston topic
         self.init_table_picker_dispenser()
@@ -57,13 +56,14 @@ class TableDeliveryService(Node):
             self.timer_period, self.timer_callback, callback_group=self.group3)
 
         self.get_logger().warning("TableDeliveryService READY for "+str(self.table_picker_ingestor_name)+","+str(self.table_placer_dispenser_name))
+        self.init_piston_service()
 
     def robot_is_available(self):
         """
         ReturnsTrue if the robot isn't doing anything
         """
-        return self.robot_state == "iddle"
-
+        return self.robot_state == "idle"
+        
 
     def init_piston_service(self):
         self.piston_client = self.create_client(TextCommand, '/piston_control', callback_group=self.group_pc)
@@ -129,7 +129,7 @@ class TableDeliveryService(Node):
             self.ingestor_state_publish(dispense=False)
             self.dispenser_state_publish(dispense=False)
 
-            self.get_logger().info(self._robot_name+" is iddle")
+            self.get_logger().info(self._robot_name+" is idle")
 
         else:
 
@@ -142,10 +142,10 @@ class TableDeliveryService(Node):
                     self.dispenser_state_publish(dispense=True)
                     result = self.check_piston_state("up")
                     if "finished" in result:
-                        self.robot_state = "iddle"
+                        self.robot_state = "idle"
                         self.send_dispenser_response(DispenserResult.SUCCESS)
                     elif "error" in result:
-                        self.robot_state = "iddle"
+                        self.robot_state = "idle"
                         self.send_ingestor_response(DispenserResult.FAILED)
                     else:
                         self.dispenser_state_publish(dispense=True)
@@ -157,10 +157,10 @@ class TableDeliveryService(Node):
                     self.ingestor_state_publish(dispense=True)
                     result = self.check_piston_state("down")
                     if "finished" in result:
-                        self.robot_state = "iddle"
+                        self.robot_state = "idle"
                         self.send_ingestor_response(IngestorResult.SUCCESS)
                     elif "error" in result:
-                        self.robot_state = "iddle"
+                        self.robot_state = "idle"
                         self.send_ingestor_response(IngestorResult.FAILED)
                     else:
                         self.ingestor_state_publish(dispense=True)
@@ -174,34 +174,41 @@ class TableDeliveryService(Node):
     def send_piston_request(self, direction):
         if direction =="up":
             # send the request
+            self.req.text = "up"
             self.future = self.piston_client.call_async(self.req)
         elif direction == "down":
             # send the request
+            self.req.text = "down"
             self.future = self.piston_client.call_async(self.req)
         else:
             pass
 
     def check_piston_state(self, direction):
-        client = self.piston_client                
+        result = "finished"
+        self.get_logger().warning("PISTON START!")
+        time.sleep(4)
+        self.get_logger().warning("PISTON FINISHED SLEEPING")
 
-        rclpy.spin_once(client)
-        final_result = "piston_moving"
-        if client.future.done():
-            try:
-                # checks the future for a response from the Service
-                # while the system is running. 
-                # If the Service has sent a response, the result will be written
-                # to a log message.
-                response = client.future.result()
-                final_result = response.message
-            except Exception as e:
-                # Display the message on the console
-                client.get_logger().info('Service call failed %r' % (e,))
-                final_result = direction+"-error"
-        else:
-            pass
+        # client = self.piston_client                
 
-        return final_result
+        # # rclpy.spin_once(client)
+        # final_result = "piston_moving"
+        # if client.future.done():
+        #     try:
+        #         # checks the future for a response from the Service
+        #         # while the system is running. 
+        #         # If the Service has sent a response, the result will be written
+        #         # to a log message.
+        #         response = client.future.result()
+        #         final_result = response.message
+        #     except Exception as e:
+        #         # Display the message on the console
+        #         client.get_logger().info('Service call failed %r' % (e,))
+        #         final_result = direction+"-error"
+        # else:
+        #     pass
+
+        return result
 
         
 
@@ -226,46 +233,59 @@ class TableDeliveryService(Node):
         response.time = self.get_clock().now().to_msg()
         response.status = status
         response.request_guid = self.latest_ingestor_request.request_guid
-        response.source_guid = self._manual_ingestor_name
+        response.source_guid = self.table_picker_ingestor_name
 
         self._ingestor_result_pub.publish(response)
 
     def ingestor_request_cb(self, msg):
-
-        if msg.target_guid == self._manual_ingestor_name:
+        self.get_logger().warning("INGESTOR CALLBACK!")
+        if msg.target_guid == self.table_picker_ingestor_name:
+            self.get_logger().warning("INGESTOR NAME MATCH!")
             if self.robot_is_available():
+                self.get_logger().warning("ROBOT AVAILABLE!")
                 # To avoid that the callback publishes states
                 self.robot_state = "ingestor-init"
 
                 self.latest_ingestor_request = msg
-
-                self.ingestor_state_publish(dispense=True)
-                self.send_ingestor_response(IngestorResult.ACKNOWLEDGED)
+                self.get_logger().warning("INGESTOR INIT!")
                 
                 self.send_piston_request(direction="down") 
                 self.robot_state = "ingestor-piston_going_down"
+                self.get_logger().warning("PISTON DOWN!")
+                self.ingestor_state_publish(dispense=True)
+                self.send_ingestor_response(IngestorResult.ACKNOWLEDGED)
+                self.get_logger().warning("INGESTOR ACKNOWLEDGED!")
+
         else:
             self.get_logger().warning("This Ingestor request isn't for me =" +
-                                      str(msg.target_guid)+" not ="+str(self._manual_ingestor_name))
+                                      str(msg.target_guid)+" not ="+str(self.table_picker_ingestor_name))
     #################
 
     ##### DISPENSER STUFF
     def dispenser_request_cb(self, msg):
+        self.get_logger().warning("DISPENSER CALLBACK!")
 
         if msg.target_guid == self.table_placer_dispenser_name:
+            self.get_logger().warning("DISPENSER NAME MATCH!")
+
             if self.robot_is_available():
+                self.get_logger().warning("ROBOT AVAILABLE!")
+
                 # To avoid that the callback publishes states
                 self.robot_state = "dispenser-init"
 
                 self.latest_dispenser_request = msg
+                self.get_logger().warning("DISPENSER INIT!")
                 self.dispenser_state_publish(dispense=True)
-                self.send_dispenser_response(DispenserResult.ACKNOWLEDGED)
-
+                
                 self.send_goal(search=True)
-
+                self.get_logger().warning("GO UNDER TABLE GOAL SENT")
                 self.robot_state = "dispenser-searching_for_table"
+                self.send_dispenser_response(DispenserResult.ACKNOWLEDGED)
+                self.get_logger().warning("DISPENSER ACKNOWLEDGED!")
+
             else:
-                self.get_logger().warning("The robot "+str(self._robot_name)+" is bussy with a task="+str(self.processing_dispenser_request_flag))
+                self.get_logger().warning("The robot "+str(self._robot_name)+" is busy with a task="+str(self.processing_dispenser_request_flag))
         else:
             self.get_logger().warning("This Dispenser request isn't for me =" +
                                       str(msg.target_guid)+" not ="+str(self.table_placer_dispenser_name))
@@ -289,7 +309,7 @@ class TableDeliveryService(Node):
         response.time = self.get_clock().now().to_msg()
         response.status = status
         response.request_guid = self.latest_dispenser_request.request_guid
-        response.source_guid = self._manual_dispenser_name
+        response.source_guid = self.table_placer_dispenser_name
 
         self._rdispenser_result_pub.publish(response)
 
@@ -327,10 +347,11 @@ class TableDeliveryService(Node):
         self.robot_state = "dispenser-table_search_finished"
 
     def feedback_callback(self, feedback_msg):
-        table_finder_phase = feedback_msg.phase
+        self.table_finder_phase = feedback_msg.feedback.phase
+        print(self.table_finder_phase)
         self.robot_state = "dispenser-"+self.table_finder_phase
         self.get_logger().info(
-            'Table Finder Feeback Recieved: {0}'.format(self.robot_state))
+            'Table Finder Feedback Receieved: {0}'.format(self.robot_state))
     ###################################################
 
 
@@ -340,7 +361,7 @@ def main(args=None):
 
     rclpy.init(args=args)
 
-    simple_publisher = TableDeliveryService("barista_1")
+    simple_publisher = TableDeliveryService("turtlebot_5")
 
     num_threads = 5
 

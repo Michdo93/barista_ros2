@@ -1,11 +1,11 @@
 turtlebot_5/amcl:
   ros__parameters:
     use_sim_time: False
-    alpha1: 0.2
-    alpha2: 0.2
-    alpha3: 0.2
-    alpha4: 0.2
-    alpha5: 0.2
+    alpha1: 0.25
+    alpha2: 0.25
+    alpha3: 0.25
+    alpha4: 0.25
+    alpha5: 0.25
     base_frame_id: "turtlebot_5_base_footprint"
     beam_skip_distance: 0.5
     beam_skip_error_threshold: 0.9
@@ -18,8 +18,8 @@ turtlebot_5/amcl:
     laser_min_range: -1.0
     laser_model_type: "likelihood_field"
     max_beams: 60
-    max_particles: 8000
-    min_particles: 200
+    max_particles: 9000
+    min_particles: 500
     odom_frame_id: "turtlebot_5_odom"
     pf_err: 0.05
     pf_z: 0.99
@@ -31,17 +31,17 @@ turtlebot_5/amcl:
     sigma_hit: 0.2
     tf_broadcast: True
     transform_tolerance: 1.0
-    update_min_a: 0.2
-    update_min_d: 0.25
-    z_hit: 0.5
+    update_min_a: 0.25
+    update_min_d: 0.3
+    z_hit: 0.6
     z_max: 0.05
-    z_rand: 0.5
+    z_rand: 0.4
     z_short: 0.05
     scan_topic: "scan_filtered"
     map_topic: "/map"
     set_initial_pose: True
     initial_pose:
-     x: 9.0
+     x: 6.0
      y: -4.85
      z: 0.0
      #yaw: 1.57
