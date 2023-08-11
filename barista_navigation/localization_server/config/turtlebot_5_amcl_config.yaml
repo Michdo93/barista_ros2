@@ -40,11 +40,16 @@ turtlebot_5/amcl:
     scan_topic: "scan_filtered"
     map_topic: "/map"
     set_initial_pose: True
+    # starbots_new_edited
+    #initial_pose:
+    # x: 6.0
+    # y: -4.85
+    # z: 0.0
+    # yaw: 1.57
     initial_pose:
-     x: 6.0
-     y: -4.85
-     z: 0.0
-     #yaw: 1.57
+      x: 6.5
+      y: -6.5
+      yaw: 0.0
 
 turtlebot_5/amcl_map_client:
   ros__parameters:
