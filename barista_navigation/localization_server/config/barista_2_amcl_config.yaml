@@ -52,10 +52,15 @@ barista_2/amcl:
     #  y: -1.017
     #  z: 0.0
     #  yaw: 1.57
-    # starbots_with_warehouse_edited.yaml
+    # starbots_new_edited.yaml
+    #initial_pose:
+    #  x: 10.55
+    #  y: -4.02
+    #  yaw: 0.0
+    # starbots_prod
     initial_pose:
-      x: 10.55
-      y: -4.02
+      x: 11.1
+      y: -5.0
       yaw: 0.0
 
 barista_2/amcl_map_client:
