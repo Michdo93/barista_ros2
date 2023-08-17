@@ -186,7 +186,7 @@ class TableDeliveryService(Node):
     def check_piston_state(self, direction):
         result = "finished"
         self.get_logger().warning("PISTON START!")
-        time.sleep(4)
+        # time.sleep(4)
         self.get_logger().warning("PISTON FINISHED SLEEPING")
 
         # client = self.piston_client                

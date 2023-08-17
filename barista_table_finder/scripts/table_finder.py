@@ -1,7 +1,7 @@
 #! /usr/bin/env python3
 
 import rclpy
-import math
+import math, time
 import numpy as np
 from rclpy.node import Node
 from geometry_msgs.msg import Twist
@@ -147,8 +147,8 @@ class Aligner(Node):
     def detection_table_side(self):
         S = self.laser_length
 
-        left_back = self.left_min_dist_index <= (3.0/16.0)*S
-        right_back = self.right_min_dist_index >= (13.0/16.0)*S
+        left_back = self.left_min_dist_index <= (1.0/16.0)*S
+        right_back = self.right_min_dist_index >= (15.0/16.0)*S
 
         if left_back and right_back:
             # Table legs on the back of the robot
@@ -231,7 +231,9 @@ class Aligner(Node):
 
         feedback_msg.phase = "centering_under_table"
         goal_handle.publish_feedback(feedback_msg)
-        self.center()
+        self.get_logger().info("Moving blind...")
+        self.move_blind()
+        self.center_barista()
 
         # TODO: Debug to make it work
         # if "barista" in self.robot_name:
@@ -246,6 +248,8 @@ class Aligner(Node):
         # elevator up
         elevator_msg = String()
         self.elevator_up_pub_.publish(elevator_msg)
+        time.sleep(3)
+        self.backup()
         
         goal_handle.succeed()
         result = GoUnderTable.Result()
@@ -298,7 +302,28 @@ class Aligner(Node):
         self.get_logger().info("Robot Under Table")
 
         return True 
-        
+    
+    def move_blind(self):
+
+        msg = Twist()
+        msg.linear.x = 0.1
+
+        start_time = time.time()
+
+        while time.time() - start_time < 2:
+            self.vel_pub_.publish(msg)
+            # self.get_logger().info(iterations)
+            # time.sleep(0.1)
+        self.get_logger().info("STOP")
+        self.stop()
+
+    def backup(self):
+        msg = Twist()
+        msg.linear.x = -0.1
+        start_time = time.time()
+        while time.time() - start_time < 5:
+            self.vel_pub_.publish(msg)
+        self.stop()
 
     def center(self):
         """
@@ -350,27 +375,21 @@ class Aligner(Node):
         are at a distance of self.MIN_DIST_FROM_TABLE
         """
         # We Start from detectin on the back
-
+    
         rate = self.create_rate(10)
+        perform_control = True
 
         d1 = self.right_min_value
         d2 = self.left_min_value
-        close_enough = d1 <= self.MIN_DIST_FROM_TABLE and d2 <= self.MIN_DIST_FROM_TABLE
-        far_enough = d1 >= self.MIN_DIST_FROM_TABLE+0.1 and d2 <= self.MIN_DIST_FROM_TABLE+0.1
 
-        self.get_logger().warn("[d1,d2]=["+str(d1)+","+str(d2)+"],"+str(self.table_pos)+",c="+str(close_enough)+",f="+str(far_enough))
-        while not close_enough:
-            d1 = self.right_min_value
-            d2 = self.left_min_value
-            close_enough = d1 <= self.MIN_DIST_FROM_TABLE and d2 <= self.MIN_DIST_FROM_TABLE
-            self.get_logger().warn("[d1,d2]=["+str(d1)+","+str(d2)+"],"+str(self.table_pos)+","+str(close_enough))
-            # we want to make the angle of right and left min the closest as possible
-            delta_left = int(self.laser_length / 2) - self.left_min_dist_index
-            delta_right = self.right_min_dist_index - int(self.laser_length / 2)
 
-            control_variable = -1*(delta_right - delta_left) / 100.0
+        while perform_control:
+            # print(d2, flush=True)
+            # self.get_logger().warn(d2)
+
+            control_variable = d2-d1
             vel_w = self.angular_controller.update(control_variable)
-
+            perform_control = (self.left_min_value > 0.25)
             self.rotate(direction=None, w=vel_w, x=0.02)
             rate.sleep()
 
