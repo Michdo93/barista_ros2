@@ -13,7 +13,7 @@ from launch.actions import OpaqueFunction
 
 def gen_robot_info():
 
-    pose_1 = [12.25, -14.5, 1.57]
+    pose_1 = [13.0, -16.5, 3.1416]
 
     robot_name = "barista_1"
     x_pos = pose_1[0]
