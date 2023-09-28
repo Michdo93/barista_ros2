@@ -81,7 +81,7 @@ class Aligner(Node):
         self.Table_Width = 0.728
         self.is_table = False
         self.MAX_DIST_FROM_TABLE = 1.5
-        self.MIN_DIST_FROM_TABLE = 0.2
+        self.MIN_DIST_FROM_TABLE = 0.1
 
         self.scan_sub_ = self.create_subscription(LaserScan, '{}/scan'.format(self.robot_name), self.scan_callback, QoSProfile(
                 depth=1, reliability=ReliabilityPolicy.BEST_EFFORT),
@@ -143,12 +143,24 @@ class Aligner(Node):
 
     def detection_table_side(self):
         S = self.laser_length
-        if self.left_min_dist_index <= (3.0/16.0)*S and self.right_min_dist_index >= (13.0/16.0)*S:
+
+        left_back = self.left_min_dist_index <= (3.0/16.0)*S
+        right_back = self.right_min_dist_index >= (13.0/16.0)*S
+
+        if left_back and right_back:
             # Table legs on the back of the robot
             self.table_pos = "back"
         else:
-            # Table Forwards or just in the middle of the legs
-            self.table_pos = "front"
+            if not left_back and not right_back:
+                # Table Forwards or just in the middle of the legs
+                self.table_pos = "front"
+            else:
+                if left_back and not right_back:
+                    self.table_pos = "twist_right"
+                else:
+                    self.table_pos = "twist_left"
+        
+        # self.get_logger().warn("table_pos="+str(self.table_pos))
 
     
     def check_if_table(self, error = 0.05):
@@ -263,7 +275,7 @@ class Aligner(Node):
 
         rate = self.create_rate(10)
 
-        while self.table_pos != "back":
+        while self.table_pos == "front" or self.table_pos == "nothing":
 
             # we want to make the angle of right and left min the closest as possible
             delta_left = int(self.laser_length / 2) - self.left_min_dist_index
@@ -289,20 +301,36 @@ class Aligner(Node):
 
         rate = self.create_rate(10)
         self.went_front_num = 0
-        while self.table_pos == "back" or self.went_front_num <= 10:
+        while  (not "front" in self.table_pos) or self.went_front_num <= 20:
 
             # we want to make the angle of right and left min the closest as possible
             delta_left = int(self.laser_length / 2) - self.left_min_dist_index
             delta_right = self.right_min_dist_index - int(self.laser_length / 2)
 
+
+
             control_variable = -1*(delta_right - delta_left) / 100.0
             vel_w = self.angular_controller.update(control_variable)
 
-            self.rotate(direction=None, w=vel_w, x=0.02)
+            if "twist"  in self.table_pos:
+                vel_w = 0.0
+            else:
+                pass                
+
+            self.rotate(direction=None, w=vel_w, x=0.03)
             rate.sleep()
             self.get_logger().warn("went_front_num="+str(self.went_front_num))
+            d1 = self.right_min_value
+            d2 = self.left_min_value
+            self.get_logger().warn("d1="+str(d1)+",d2"+str(d2))
             if self.table_pos == "front":
-                self.went_front_num += 1
+                
+                min_dist = self.MIN_DIST_FROM_TABLE
+                if (d1 < min_dist or d2 < min_dist):
+                    self.get_logger().warn("TOO CLOSE")
+                    break
+                else:
+                    self.went_front_num += 1
 
         self.stop()
         self.get_logger().info("Robot is Centered under the Table")
