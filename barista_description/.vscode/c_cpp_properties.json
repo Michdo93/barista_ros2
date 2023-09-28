@@ -1,0 +1,31 @@
+{
+  "configurations": [
+    {
+      "browse": {
+        "databaseFilename": "${default}",
+        "limitSymbolsToIncludedHeaders": false
+      },
+      "includePath": [
+        "/home/rodrigo/ros2_ws/install/turtlebot3_gazebo/include/**",
+        "/home/rodrigo/ros2_ws/install/turtlebot3_fake_node/include/**",
+        "/home/rodrigo/ros2_ws/install/barista_table_finder/include/**",
+        "/home/rodrigo/ros2_ws/install/barista_interfaces/include/**",
+        "/home/rodrigo/ros2_ws/install/barista_dock_charger_station/include/**",
+        "/home/rodrigo/ros2_ws/install/barista_alignment/include/**",
+        "/opt/ros/humble/include/**",
+        "/home/rodrigo/ros2_ws/src/barista_ros2/barista_alignment/include/**",
+        "/home/rodrigo/ros2_ws/src/the_construct_world/the_construct_office_gazebo/include/**",
+        "/home/rodrigo/ros2_ws/src/turtlebot3/turtlebot3_node/include/**",
+        "/home/rodrigo/ros2_ws/src/turtlebot3_ros2/turtlebot3_fake_node/include/**",
+        "/home/rodrigo/ros2_ws/src/turtlebot3_ros2/turtlebot3_gazebo/include/**",
+        "/usr/include/**"
+      ],
+      "name": "ROS",
+      "intelliSenseMode": "gcc-x64",
+      "compilerPath": "/usr/bin/gcc",
+      "cStandard": "gnu11",
+      "cppStandard": "c++14"
+    }
+  ],
+  "version": 4
+}

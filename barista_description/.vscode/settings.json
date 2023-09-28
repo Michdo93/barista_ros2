@@ -1,0 +1,40 @@
+{
+    "python.autoComplete.extraPaths": [
+        "/home/rodrigo/ros2_ws/install/turtlebot3_teleop/lib/python3.10/site-packages",
+        "/home/rodrigo/ros2_ws/install/turtlebot3_example/lib/python3.10/site-packages",
+        "/home/rodrigo/ros2_ws/install/rmf_demos_tasks/lib/python3.10/site-packages",
+        "/home/rodrigo/ros2_ws/install/rmf_demos_panel/lib/python3.10/site-packages",
+        "/home/rodrigo/ros2_ws/install/rmf_demos_fleet_adapter/lib/python3.10/site-packages",
+        "/home/rodrigo/ros2_ws/install/rmf_demos_bridges/lib/python3.10/site-packages",
+        "/home/rodrigo/ros2_ws/install/path_planner_server/lib/python3.10/site-packages",
+        "/home/rodrigo/ros2_ws/install/localization_server/lib/python3.10/site-packages",
+        "/home/rodrigo/ros2_ws/install/fleet_adapter_barista/lib/python3.10/site-packages",
+        "/home/rodrigo/ros2_ws/install/cartographer_slam/lib/python3.10/site-packages",
+        "/home/rodrigo/ros2_ws/install/barista_table_finder/local/lib/python3.10/dist-packages",
+        "/home/rodrigo/ros2_ws/install/barista_interfaces/local/lib/python3.10/dist-packages",
+        "/home/rodrigo/ros2_ws/install/barista_dock_charger_station/local/lib/python3.10/dist-packages",
+        "/home/rodrigo/ros2_ws/install/barista_alignment/local/lib/python3.10/dist-packages",
+        "/opt/ros/humble/lib/python/site-packages",
+        "/opt/ros/humble/lib/python3.10/site-packages",
+        "/opt/ros/humble/local/lib/python3.10/dist-packages"
+    ],
+    "python.analysis.extraPaths": [
+        "/home/rodrigo/ros2_ws/install/turtlebot3_teleop/lib/python3.10/site-packages",
+        "/home/rodrigo/ros2_ws/install/turtlebot3_example/lib/python3.10/site-packages",
+        "/home/rodrigo/ros2_ws/install/rmf_demos_tasks/lib/python3.10/site-packages",
+        "/home/rodrigo/ros2_ws/install/rmf_demos_panel/lib/python3.10/site-packages",
+        "/home/rodrigo/ros2_ws/install/rmf_demos_fleet_adapter/lib/python3.10/site-packages",
+        "/home/rodrigo/ros2_ws/install/rmf_demos_bridges/lib/python3.10/site-packages",
+        "/home/rodrigo/ros2_ws/install/path_planner_server/lib/python3.10/site-packages",
+        "/home/rodrigo/ros2_ws/install/localization_server/lib/python3.10/site-packages",
+        "/home/rodrigo/ros2_ws/install/fleet_adapter_barista/lib/python3.10/site-packages",
+        "/home/rodrigo/ros2_ws/install/cartographer_slam/lib/python3.10/site-packages",
+        "/home/rodrigo/ros2_ws/install/barista_table_finder/local/lib/python3.10/dist-packages",
+        "/home/rodrigo/ros2_ws/install/barista_interfaces/local/lib/python3.10/dist-packages",
+        "/home/rodrigo/ros2_ws/install/barista_dock_charger_station/local/lib/python3.10/dist-packages",
+        "/home/rodrigo/ros2_ws/install/barista_alignment/local/lib/python3.10/dist-packages",
+        "/opt/ros/humble/lib/python/site-packages",
+        "/opt/ros/humble/lib/python3.10/site-packages",
+        "/opt/ros/humble/local/lib/python3.10/dist-packages"
+    ]
+}
