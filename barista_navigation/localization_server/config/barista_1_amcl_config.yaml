@@ -53,11 +53,11 @@ barista_1/amcl:
     #  z: 0.0
     #  yaw: 1.547
     # starbots_with_warehouse_edited.yaml
-    initial_pose:
-     x: 10.96
-     y: -7.05
-     z: 0.0
-     yaw: 1.57
+    # initial_pose:
+    #  x: 10.96
+    #  y: -7.05
+    #  z: 0.0
+    #  yaw: 1.57
 
 
 
