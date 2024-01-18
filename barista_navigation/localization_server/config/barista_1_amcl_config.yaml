@@ -58,7 +58,11 @@ barista_1/amcl:
     #  y: -7.05
     #  z: 0.0
     #  yaw: 1.57
-
+    # turtleworld.yaml
+    initial_pose:
+     x: 7.579
+     y: -9.637
+     yaw: 0.0
 
 
 barista_1/amcl_map_client:
