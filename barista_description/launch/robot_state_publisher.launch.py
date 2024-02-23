@@ -41,7 +41,7 @@ def launch_setup(context, *args, **kwargs):
 
 def generate_launch_description(): 
 
-    entity_name_arg = DeclareLaunchArgument('entity_name', default_value='barista_1')   
+    entity_name_arg = DeclareLaunchArgument('entity_name', default_value='cleaner_2')   
 
     return LaunchDescription([
         entity_name_arg,

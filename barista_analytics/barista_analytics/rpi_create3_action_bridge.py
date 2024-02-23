@@ -7,7 +7,7 @@ from irobot_create_msgs.action import Dock, Undock
 class DockUndockActionServer(Node):
     
     def __init__(self):
-        ns = 'barista_1'  # change this to the required namespace
+        ns = 'cleaner_2'  # change this to the required namespace
         super().__init__('dock_undock_action_server')
         self.dock_action_server = ActionServer(
             self,
