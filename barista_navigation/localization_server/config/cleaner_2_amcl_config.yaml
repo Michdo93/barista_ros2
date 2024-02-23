@@ -1,4 +1,4 @@
-turtlebot_5/amcl:
+cleaner_2/amcl:
   ros__parameters:
     use_sim_time: False
     alpha1: 0.25
@@ -6,7 +6,7 @@ turtlebot_5/amcl:
     alpha3: 0.25
     alpha4: 0.25
     alpha5: 0.25
-    base_frame_id: "turtlebot_5_base_footprint"
+    base_frame_id: "cleaner_2/base_link"
     beam_skip_distance: 0.5
     beam_skip_error_threshold: 0.9
     beam_skip_threshold: 0.3
@@ -20,16 +20,16 @@ turtlebot_5/amcl:
     max_beams: 60
     max_particles: 9000
     min_particles: 500
-    odom_frame_id: "turtlebot_5_odom"
-    pf_err: 0.05
+    odom_frame_id: "cleaner_2/odom"
+    pf_err: 0.1
     pf_z: 0.99
     recovery_alpha_fast: 0.0
     recovery_alpha_slow: 0.0
     resample_interval: 1
-    robot_model_type: "differential"
+    robot_model_type: "nav2_amcl::DifferentialMotionModel"
     save_pose_rate: 0.5
     sigma_hit: 0.2
-    tf_broadcast: True
+    tf_broadcast: true
     transform_tolerance: 1.0
     update_min_a: 0.25
     update_min_d: 0.3
@@ -40,16 +40,22 @@ turtlebot_5/amcl:
     scan_topic: "scan"
     map_topic: "/map"
     set_initial_pose: True
-    initial_pose:
-     x: -6.797
-     y: -0.193
-     z: 0.0
-     yaw: 0.0
+    # starbots_new_edited
+    #initial_pose:
+      #x: 10.55
+      #y: -3.58
+      #yaw: 0.0
+    # starbots_prod
+    # initial_pose:
+    #   x: 11.1
+    #   y: -4.5
+    #   yaw: 0.0
 
-turtlebot_5/amcl_map_client:
+
+cleaner_2/amcl_map_client:
   ros__parameters:
     use_sim_time: False
 
-turtlebot_5/amcl_rclcpp_node:
+cleaner_2/amcl_rclcpp_node:
   ros__parameters:
     use_sim_time: False

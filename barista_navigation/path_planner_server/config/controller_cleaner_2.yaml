@@ -1,7 +1,7 @@
-barista_2/controller_server:
+cleaner_2/controller_server:
   ros__parameters:
     use_sim_time: False
-    controller_frequency: 25.0
+    controller_frequency: 22.0
     min_x_velocity_threshold: 0.001
     min_y_velocity_threshold: 0.5
     min_theta_velocity_threshold: 0.001
@@ -63,13 +63,13 @@ barista_2/controller_server:
       RotateToGoal.slowing_factor: 5.0
       RotateToGoal.lookahead_time: -1.0
 
-barista_2/local_costmap:
+cleaner_2/local_costmap:
   local_costmap:
     ros__parameters:
-      update_frequency: 25.0
-      publish_frequency: 25.0
-      global_frame: barista_2/odom
-      robot_base_frame: barista_2/base_link
+      update_frequency: 22.0
+      publish_frequency: 22.0
+      global_frame: cleaner_2/odom
+      robot_base_frame: cleaner_2/base_link
       use_sim_time: False
       rolling_window: true
       width: 3
@@ -86,7 +86,7 @@ barista_2/local_costmap:
         enabled: True
         observation_sources: scan
         scan:
-          topic: /barista_2/scan
+          topic: /cleaner_2/scan
           max_obstacle_height: 2.0
           clearing: True
           marking: True

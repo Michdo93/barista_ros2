@@ -6,7 +6,7 @@ from launch_ros.actions import Node
 
 def generate_launch_description():
     
-    barista_1_config = os.path.join(get_package_share_directory('localization_server'), 'config', 'barista_1_amcl_config.yaml')
+    cleaner_2_config = os.path.join(get_package_share_directory('localization_server'), 'config', 'cleaner_2_amcl_config.yaml')
 
     #map_file = os.path.join(get_package_share_directory('localization_server'), 'config', 'theconstruct_office.yaml')
 
@@ -23,22 +23,22 @@ def generate_launch_description():
         #),
             
         Node(
-            namespace='barista_1',
+            namespace='cleaner_2',
             package='nav2_amcl',
             executable='amcl',
             name='amcl',
             output='screen',
-            parameters=[barista_1_config]
+            parameters=[cleaner_2_config]
         ),
 
         Node(
             package='nav2_lifecycle_manager',
             executable='lifecycle_manager',
-            name='barista_1_lifecycle_manager_localization',
+            name='cleaner_2_lifecycle_manager_localization',
             output='screen',
             parameters=[{'use_sim_time': False},
                         {'autostart': True},
                         {'bond_timeout':0.0},
-                        {'node_names': ['barista_1/amcl']}]
+                        {'node_names': ['cleaner_2/amcl']}]
         )
     ])
