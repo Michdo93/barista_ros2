@@ -39,7 +39,7 @@ cleaner_2/amcl:
     z_short: 0.05
     scan_topic: "scan"
     map_topic: "/map"
-    set_initial_pose: True
+      #set_initial_pose: True
     # starbots_new_edited
     #initial_pose:
       #x: 10.55
