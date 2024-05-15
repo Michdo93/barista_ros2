@@ -44,7 +44,7 @@ cleaner_2/amcl:
     initial_pose:
       x: 0.0
       y: 0.0
-      yaw: 0.0
+      yaw: -1.57
 
 
 cleaner_2/amcl_map_client:
