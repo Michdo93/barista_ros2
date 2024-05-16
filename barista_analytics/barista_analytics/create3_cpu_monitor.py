@@ -17,7 +17,7 @@ class CPUAnalyzer(Node):
 
     def message_callback(self, msg):
         if 'CPU usage' in msg.msg:
-            self.get_logger().info("CPU message received")
+            #self.get_logger().info("CPU message received")
             cpu_mean = self.extract_cpu_mean(msg.msg)
             if cpu_mean is not None:
                 self.get_logger().info("Mean CPU Usage: %.2f" % cpu_mean)
