@@ -8,7 +8,7 @@ def generate_launch_description():
     
     cleaner_2_config = os.path.join(get_package_share_directory('localization_server'), 'config', 'cleaner_2_amcl_config.yaml')
 
-    map_file = os.path.join(get_package_share_directory('localization_server'), 'config', 'starbots_cleaner_map.yaml')
+    map_file = os.path.join(get_package_share_directory('localization_server'), 'config', 'latest_starbots_cleaner_map.yaml')
 
     return LaunchDescription([
         Node(
