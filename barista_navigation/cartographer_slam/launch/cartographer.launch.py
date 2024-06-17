@@ -35,4 +35,10 @@ def generate_launch_description():
                         ('/odom','/cleaner_2/odom'),
                         ('/tf','/cleaner_2/tf')],
         ),
+
+        Node(
+            package='tf2_ros',
+            executable='static_transform_publisher',
+            arguments=["0.069", "0.002", "0.176", "0", "0", "0", "base_footprint", "cleaner_2/laser_sensor_link"]
+        ),
     ]) 
